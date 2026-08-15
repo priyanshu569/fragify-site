@@ -7,614 +7,1162 @@
 <meta name="description" content="Free-to-enter esports tournaments for Free Fire, BGMI, COD Mobile and Valorant. Compete, climb the leaderboard, earn FragCoins, and redeem them for real rewards.">
 <meta name="theme-color" content="#07050d">
 <style>
+  /* ============================================================
+     TOKENS — light is the bare :root; dark redefines only tokens
+     ============================================================ */
   :root {
-    --ink: #2A1F42; --ink-dim: #6B5F8A; --ink-faint: #9A8FBB;
-    --ground: #F3EFFB; --panel: #FFFFFF; --panel-alt: #ECE5F9; --line: #DCD1F2;
-    --violet: #7C3AED; --violet-2: #9D6BFA; --violet-deep: #4C1D95; --violet-soft: #EDE3FE;
-    --ember: #C97A17; --ember-soft: #FCEBCC;
+    --ink: #241A3B; --ink-dim: #655A85; --ink-faint: #968BB6;
+    --ground: #F4F1FB; --ground-2: #EBE5F7;
+    --panel: #FFFFFF; --panel-2: #F6F2FD; --line: #DED3F2; --line-soft: #EAE2F8;
+    --violet: #7C3AED; --violet-2: #9D6BFA; --violet-deep: #4C1D95;
+    --violet-soft: rgba(124,58,237,0.10); --violet-line: rgba(124,58,237,0.28);
+    --ember: #C2740F; --ember-soft: rgba(194,116,15,0.12);
+    --live: #0E9F6E; --live-soft: rgba(14,159,110,0.14);
+    --device-shell: linear-gradient(160deg, #d8cdf0, #efe9fb);
+    --device-screen: #0A0714;
     --font-display: 'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Impact, sans-serif;
-    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --ink: #F3EEFB; --ink-dim: #B7ACD6; --ink-faint: #786D9C;
-      --ground: #07050D; --panel: #120B1F; --panel-alt: #170F26; --line: #2A2044;
-      --violet: #8B5CF6; --violet-2: #A78BFA; --violet-deep: #6D28D9; --violet-soft: rgba(139,92,246,0.14);
+      --ink: #F3EEFB; --ink-dim: #B7ACD6; --ink-faint: #7B7099;
+      --ground: #07050D; --ground-2: #0B0714;
+      --panel: #120B1F; --panel-2: #170F26; --line: #2A2044; --line-soft: #1E1734;
+      --violet: #8B5CF6; --violet-2: #A78BFA; --violet-deep: #6D28D9;
+      --violet-soft: rgba(139,92,246,0.14); --violet-line: rgba(139,92,246,0.30);
       --ember: #F0A63A; --ember-soft: rgba(240,166,58,0.14);
+      --live: #34D399; --live-soft: rgba(52,211,153,0.14);
+      --device-shell: linear-gradient(160deg, #2b2245, #120d20);
+      --device-screen: #0A0714;
     }
   }
   :root[data-theme="dark"] {
-    --ink: #F3EEFB; --ink-dim: #B7ACD6; --ink-faint: #786D9C;
-    --ground: #07050D; --panel: #120B1F; --panel-alt: #170F26; --line: #2A2044;
-    --violet: #8B5CF6; --violet-2: #A78BFA; --violet-deep: #6D28D9; --violet-soft: rgba(139,92,246,0.14);
+    --ink: #F3EEFB; --ink-dim: #B7ACD6; --ink-faint: #7B7099;
+    --ground: #07050D; --ground-2: #0B0714;
+    --panel: #120B1F; --panel-2: #170F26; --line: #2A2044; --line-soft: #1E1734;
+    --violet: #8B5CF6; --violet-2: #A78BFA; --violet-deep: #6D28D9;
+    --violet-soft: rgba(139,92,246,0.14); --violet-line: rgba(139,92,246,0.30);
     --ember: #F0A63A; --ember-soft: rgba(240,166,58,0.14);
+    --live: #34D399; --live-soft: rgba(52,211,153,0.14);
+    --device-shell: linear-gradient(160deg, #2b2245, #120d20);
+    --device-screen: #0A0714;
   }
 
+  /* ============================================================
+     BASE
+     ============================================================ */
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    *, *::before, *::after {
+      animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
   }
   body {
     margin: 0; background: var(--ground); color: var(--ink);
-    font: 16px/1.6 var(--font-body);
-    -webkit-text-size-adjust: 100%;
+    font: 16px/1.6 var(--font-body); overflow-x: hidden; position: relative;
   }
   img, svg { max-width: 100%; }
-  a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  section, .container-x { overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+  p { margin: 0; }
 
-  /* ---------- Nav ---------- */
+  .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* ============================================================
+     NAV
+     ============================================================ */
   .nav {
-    position: sticky; top: 0; z-index: 50;
-    background: color-mix(in srgb, var(--ground) 78%, transparent);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    position: sticky; top: 0; z-index: 60;
+    background: color-mix(in srgb, var(--ground) 80%, transparent);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--line);
   }
-  .nav-inner {
-    max-width: 1120px; margin: 0 auto; padding: 14px 24px;
-    display: flex; align-items: center; gap: 20px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-inner { max-width: 1180px; margin: 0 auto; padding: 13px 24px; display: flex; align-items: center; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .brand .mark {
-    width: 38px; height: 38px; border-radius: 11px; flex: none;
+    width: 38px; height: 38px; border-radius: 11px; flex: none; padding: 7px;
     background: linear-gradient(150deg, #1c1030, #0a0614);
-    display: grid; place-items: center; padding: 7px;
-    box-shadow: 0 0 0 1px rgba(139,92,246,0.35), 0 6px 20px rgba(139,92,246,0.25);
+    display: grid; place-items: center;
+    box-shadow: 0 0 0 1px rgba(139,92,246,.35), 0 6px 20px rgba(139,92,246,.25);
   }
   .brand .mark svg { width: 100%; height: 100%; display: block; }
-  .brand .wordmark { font: 800 15px/1 var(--font-display); letter-spacing: 2px; color: var(--ink); }
-  .nav-links { display: flex; align-items: center; gap: 26px; margin: 0 auto 0 32px; flex: 1; }
-  .nav-links a {
-    text-decoration: none; color: var(--ink-dim); font-size: 13.5px; font-weight: 600;
-    letter-spacing: .2px; transition: color .15s ease;
+  .brand .wordmark { font: 800 15px/1 var(--font-display); letter-spacing: 2px; }
+  .nav-links { display: flex; align-items: center; gap: 24px; margin-left: 34px; flex: 1; }
+  .nav-links a { color: var(--ink-dim); font-size: 13.5px; font-weight: 600; transition: color .15s ease; }
+  .nav-links a:hover, .nav-links a.active { color: var(--violet); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 700; border-radius: 11px; border: 1px solid transparent; cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, color .15s ease, background .15s ease;
   }
-  .nav-links a:hover { color: var(--violet); }
-  .cta-btn {
-    text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .2px;
+  .btn-primary {
     color: #fff; background: linear-gradient(135deg, var(--violet), var(--violet-deep));
-    padding: 10px 18px; border-radius: 10px; white-space: nowrap;
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--violet) 35%, transparent);
-    transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--violet) 36%, transparent);
   }
-  .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--violet) 45%, transparent); }
-  .nav-toggle { display: none; }
-
-  @media (max-width: 780px) {
-    .nav-links { display: none; }
-    .nav-toggle {
-      display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
-      background: var(--panel-alt); border: 1px solid var(--line); margin-left: auto; cursor: pointer;
-    }
-    .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after {
-      content: ''; display: block; width: 16px; height: 2px; background: var(--ink); position: relative;
-    }
-    .nav-toggle span::before { position: absolute; top: -5px; }
-    .nav-toggle span::after { position: absolute; top: 5px; }
-    .nav.open .nav-links {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-      position: absolute; top: 100%; left: 0; right: 0; background: var(--ground);
-      border-bottom: 1px solid var(--line); padding: 10px 24px 18px; margin: 0;
-    }
-    .nav.open .nav-links a { padding: 8px 0; width: 100%; }
-  }
-
-  /* ---------- Type ---------- */
-  h1, h2, h3 { margin: 0; text-wrap: balance; }
-  .eyebrow-label {
-    display: inline-flex; align-items: center; gap: 8px; font: 700 11.5px/1 var(--font-mono);
-    letter-spacing: 1.6px; text-transform: uppercase; color: var(--violet);
-  }
-  .display { font: 800 clamp(2.6rem, 5vw + 1rem, 5rem) / 1.02 var(--font-display); letter-spacing: -1px; margin: 18px 0 20px; }
-  .display em { font-style: normal; color: var(--ember); }
-  .accent-violet {
-    background: linear-gradient(90deg, var(--violet-2), var(--violet));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .display-sm { font: 800 clamp(1.75rem, 2.6vw + 1rem, 2.5rem) / 1.1 var(--font-display); letter-spacing: -0.5px; margin: 14px 0 14px; }
-  .lede { font-size: 1.08rem; line-height: 1.65; color: var(--ink-dim); max-width: 52ch; margin: 0 0 30px; }
-  .section-head p { font-size: 1rem; line-height: 1.65; color: var(--ink-dim); max-width: 58ch; margin: 12px 0 0; }
-
-  /* ---------- Hero ---------- */
-  .hero { position: relative; padding: 64px 0 40px; overflow: hidden; }
-  #arena-glow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .hero-inner {
-    position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 24px;
-    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
-  }
-  @media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; } }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1 var(--font-mono);
-    letter-spacing: 1px; text-transform: uppercase; color: var(--ink-dim);
-    background: var(--panel-alt); border: 1px solid var(--line); padding: 7px 12px; border-radius: 20px; }
-  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px color-mix(in srgb, #34D399 25%, transparent); }
-  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 34px; }
-  .btn { text-decoration: none; font-weight: 700; font-size: 14.5px; padding: 13px 24px; border-radius: 11px; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease; }
-  .btn-primary { color: #fff; background: linear-gradient(135deg, var(--violet), var(--violet-deep)); box-shadow: 0 8px 24px color-mix(in srgb, var(--violet) 38%, transparent); }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px color-mix(in srgb, var(--violet) 48%, transparent); }
-  .btn-ghost { color: var(--ink); background: transparent; border: 1px solid var(--line); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 13px 30px color-mix(in srgb, var(--violet) 48%, transparent); }
+  .btn-ghost { color: var(--ink); border-color: var(--line); background: transparent; }
   .btn-ghost:hover { border-color: var(--violet); color: var(--violet); }
-
-  .hud-strip { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; padding-top: 26px; border-top: 1px solid var(--line); }
-  @media (max-width: 560px) { .hud-strip { grid-template-columns: repeat(2, auto); } }
-  .hud-stat { display: flex; flex-direction: column; gap: 4px; }
-  .hud-label { font: 700 10.5px/1 var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint); }
-  .hud-value { font: 800 19px/1 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
-
-  /* ---------- HUD card (corner bracket motif) ---------- */
-  .hud-card {
-    position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px; transition: border-color .15s ease, transform .15s ease;
+  .btn-sm { font-size: 13px; padding: 10px 17px; }
+  .btn-lg { font-size: 14.5px; padding: 14px 26px; }
+  .nav-cta { white-space: nowrap; }
+  .nav-toggle { display: none; }
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .nav-cta { margin-left: auto; }
+    .nav-toggle {
+      display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--line); cursor: pointer; flex: none;
+    }
+    .nav-toggle i, .nav-toggle i::before, .nav-toggle i::after {
+      content: ''; display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--ink); position: relative;
+    }
+    .nav-toggle i::before { position: absolute; top: -5px; }
+    .nav-toggle i::after { position: absolute; top: 5px; }
+    .nav.open .nav-links {
+      display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 0;
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--ground); border-bottom: 1px solid var(--line); padding: 8px 24px 16px;
+    }
+    .nav.open .nav-links a { padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 14.5px; }
   }
-  .hud-card::before, .hud-card::after {
-    content: ''; position: absolute; width: 16px; height: 16px; pointer-events: none;
-    border-color: color-mix(in srgb, var(--violet) 55%, transparent); transition: border-color .15s ease;
+  @media (max-width: 480px) { .nav-cta { display: none; } }
+
+  /* ============================================================
+     SHARED TYPE
+     ============================================================ */
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 700 11.5px/1 var(--font-mono); letter-spacing: 1.7px; text-transform: uppercase;
+    color: var(--violet); margin-bottom: 18px;
   }
-  .hud-card::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-radius: 6px 0 0 0; }
-  .hud-card::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-radius: 0 0 6px 0; }
-  .hud-card:hover { border-color: color-mix(in srgb, var(--violet) 40%, var(--line)); }
-  .hud-card:hover::before, .hud-card:hover::after { border-color: var(--violet); }
+  .eyebrow::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: var(--violet); opacity: .7; }
+  .display {
+    font: 800 clamp(2.7rem, 6vw + .5rem, 5.2rem)/1.0 var(--font-display);
+    letter-spacing: -1.5px; margin: 16px 0 22px;
+  }
+  .display .tint { color: var(--violet-2); }
+  .h-sec {
+    font: 800 clamp(1.9rem, 3.2vw + .8rem, 3.1rem)/1.08 var(--font-display);
+    letter-spacing: -1px; margin: 0 0 16px;
+  }
+  .h-sub { font: 800 clamp(1.35rem, 1.6vw + .8rem, 1.9rem)/1.15 var(--font-display); letter-spacing: -.5px; margin: 0 0 12px; }
+  .lede { font-size: 1.06rem; line-height: 1.65; color: var(--ink-dim); max-width: 52ch; }
 
-  /* ---------- Hero widget (match cards) ---------- */
-  .hero-widget { position: relative; }
-  .match-card { max-width: 340px; }
-  .match-card.featured { margin-left: auto; box-shadow: 0 20px 50px color-mix(in srgb, var(--violet) 18%, transparent); }
-  .match-card.stacked { max-width: 300px; margin: -34px 0 0 auto; transform: translateX(28px); opacity: 0.92; }
-  @media (max-width: 900px) { .match-card.featured, .match-card.stacked { margin-left: 0; margin-right: auto; transform: none; } }
-  .match-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .game-chip { font: 700 11px/1 var(--font-mono); letter-spacing: .6px; text-transform: uppercase; color: var(--violet); background: var(--violet-soft); padding: 6px 10px; border-radius: 7px; }
-  .live-chip { display: inline-flex; align-items: center; gap: 6px; font: 700 10.5px/1 var(--font-mono); letter-spacing: .8px; color: #34D399; }
-  .live-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; }
-  .soon-chip { font: 700 10.5px/1 var(--font-mono); letter-spacing: .6px; color: var(--ink-faint); }
-  .match-card h3 { font: 800 20px/1.2 var(--font-display); letter-spacing: -0.3px; margin: 0 0 8px; }
-  .match-meta { display: flex; gap: 8px; font-size: 13px; color: var(--ink-dim); margin-bottom: 14px; }
-  .prize-row { display: flex; align-items: baseline; justify-content: space-between; padding-top: 14px; border-top: 1px dashed var(--line); }
-  .prize-label { font: 700 10.5px/1 var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint); }
-  .prize-value { font: 800 22px/1 var(--font-mono); color: var(--ember); }
-  .prize-value i { font-style: normal; font-size: 12px; margin-left: 3px; }
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero { position: relative; padding: 70px 0 56px; overflow: hidden; }
+  #glow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .hero-inner {
+    position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: 1.08fr .92fr; gap: 54px; align-items: center;
+  }
+  @media (max-width: 980px) { .hero-inner { grid-template-columns: 1fr; gap: 46px; } }
+  .pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    font: 700 11.5px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-dim);
+    background: var(--panel-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 22px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; }
+  .dot.pulse { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent); animation: pulse 2.2s infinite; }
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .hero-cta { display: flex; gap: 13px; flex-wrap: wrap; margin: 30px 0 36px; }
+  .spec-strip {
+    display: grid; grid-template-columns: repeat(4, auto); gap: 26px;
+    padding-top: 26px; border-top: 1px solid var(--line); justify-content: start;
+  }
+  @media (max-width: 620px) { .spec-strip { grid-template-columns: repeat(2, 1fr); gap: 20px 26px; } }
+  .spec .k { display: block; font: 700 10.5px/1 var(--font-mono); letter-spacing: 1.1px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 7px; }
+  .spec .v { font: 800 18px/1 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .spec .v.tint { color: var(--violet-2); }
 
-  /* ---------- Sections ---------- */
-  .section { padding: 88px 0; }
-  .section.alt { background: var(--panel-alt); }
-  .section-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-  @media (max-width: 860px) { .section-grid { grid-template-columns: 1fr; gap: 40px; } }
-  .section-grid.reverse .col-copy { order: 2; }
-  @media (max-width: 860px) { .section-grid.reverse .col-copy { order: 1; } }
+  /* ============================================================
+     DEVICE MOCKUP
+     ============================================================ */
+  .device-wrap { display: flex; justify-content: center; }
+  .device {
+    position: relative; width: 302px; max-width: 100%; border-radius: 40px; padding: 11px;
+    background: var(--device-shell);
+    box-shadow: 0 34px 80px rgba(0,0,0,.42), 0 0 0 1px var(--violet-line);
+  }
+  .device::after {
+    content: ''; position: absolute; inset: 0; border-radius: 40px; pointer-events: none;
+    background: linear-gradient(150deg, rgba(255,255,255,.14), transparent 42%);
+  }
+  .screen {
+    border-radius: 31px; background: var(--device-screen); overflow: hidden;
+    padding: 12px 13px 16px; color: #F3EEFB;
+  }
+  .notch { width: 84px; height: 5px; border-radius: 5px; background: #261d3f; margin: 3px auto 13px; }
+  .scr-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+  .scr-title { font: 800 17px/1.1 var(--font-display); letter-spacing: -.3px; }
+  .scr-sub { font-size: 11px; color: #8C81AE; margin-bottom: 13px; }
+  .avatar {
+    width: 27px; height: 27px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font: 800 10px/1 var(--font-body); color: #fff; letter-spacing: .3px;
+  }
 
-  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
-  @media (max-width: 860px) { .feature-grid { grid-template-columns: 1fr; } }
-  .feature-card .icon { width: 38px; height: 38px; border-radius: 10px; background: var(--violet-soft); color: var(--violet); display: grid; place-items: center; margin-bottom: 14px; }
-  .feature-card h4 { font: 700 16px/1.3 var(--font-body); margin: 0 0 6px; }
-  .feature-card p { font-size: 13.5px; line-height: 1.55; color: var(--ink-dim); margin: 0; }
+  .tcard { border-radius: 13px; padding: 12px; margin-bottom: 9px; border: 1px solid rgba(255,255,255,.07); }
+  .tcard.hi {
+    background: linear-gradient(135deg, #4c2a9e, #33207a);
+    border-color: rgba(167,139,250,.4);
+    box-shadow: 0 8px 22px rgba(109,40,217,.35);
+  }
+  .tcard.dim { background: #150F26; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px; font: 700 9px/1 var(--font-mono);
+    letter-spacing: .9px; padding: 5px 8px; border-radius: 6px; margin-bottom: 9px;
+  }
+  .tag.live { background: rgba(52,211,153,.16); color: #34D399; }
+  .tag.soon { background: rgba(255,255,255,.08); color: #A79CC6; }
+  .tag.full { background: rgba(240,166,58,.16); color: #F0A63A; }
+  .tcard h5 { font: 800 14px/1.25 var(--font-display); letter-spacing: -.2px; margin: 0 0 6px; }
+  .tmeta { display: flex; gap: 7px; font: 600 10.5px/1 var(--font-mono); color: #B4A9D2; margin-bottom: 10px; }
+  .tprize { display: flex; align-items: baseline; justify-content: space-between; padding-top: 9px; border-top: 1px dashed rgba(255,255,255,.14); }
+  .tprize .k { font: 700 9px/1 var(--font-mono); letter-spacing: 1px; color: #9F94BE; }
+  .tprize .v { font: 800 15px/1 var(--font-mono); color: #FFD98A; }
+  .row-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 11px; background: #150F26; margin-bottom: 7px; }
+  .row-item .nm { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; }
+  .row-item .nm span { display: block; font: 600 10px/1.3 var(--font-mono); color: #8C81AE; margin-top: 2px; }
+  .row-item .go { font: 700 9.5px/1 var(--font-mono); color: #A78BFA; letter-spacing: .8px; }
+  .tabbar { display: flex; justify-content: space-around; padding-top: 13px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.07); }
+  .tabbar i { width: 15px; height: 15px; border-radius: 5px; background: #241B3D; display: block; }
+  .tabbar i.on { background: var(--violet); box-shadow: 0 0 12px color-mix(in srgb, var(--violet) 70%, transparent); }
 
-  /* ---------- Wallet widget ---------- */
-  .wallet-card { padding: 26px; }
-  .wallet-top { font: 700 11px/1 var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
-  .wallet-balance { display: flex; align-items: baseline; gap: 8px; margin-bottom: 22px; }
-  .wallet-balance .num { font: 800 40px/1 var(--font-mono); color: var(--ember); font-variant-numeric: tabular-nums; }
-  .wallet-balance .unit { font: 700 15px/1 var(--font-mono); color: var(--ink-faint); }
-  .redeem-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .redeem-chip { font-size: 12.5px; font-weight: 700; color: var(--ink-dim); background: var(--panel-alt); border: 1px solid var(--line); padding: 8px 12px; border-radius: 20px; }
-  .wallet-note { margin-top: 20px; font-size: 12.5px; color: var(--ink-faint); border-top: 1px dashed var(--line); padding-top: 16px; }
+  /* ============================================================
+     PILLAR STRIP
+     ============================================================ */
+  .pillars { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--ground-2); }
+  .pillars-grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 860px) { .pillars-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pillar { padding: 26px 24px; border-right: 1px solid var(--line); }
+  .pillar:last-child { border-right: 0; }
+  @media (max-width: 860px) {
+    .pillar:nth-child(2n) { border-right: 0; }
+    .pillar:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  }
+  .pillar .v { font: 800 15px/1.2 var(--font-display); letter-spacing: -.2px; margin-bottom: 5px; }
+  .pillar .k { font: 700 10px/1.4 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-faint); }
 
-  /* ---------- Leaderboard widget ---------- */
-  .board-card { padding: 8px; }
-  .board-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 10px; }
-  .board-head .t { font: 700 11px/1 var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint); }
-  .board-head .badge { font: 700 10.5px/1 var(--font-mono); color: #34D399; }
-  .board-row { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 12px; align-items: center; padding: 11px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
-  .board-row .rank { font: 800 13px/1 var(--font-mono); color: var(--ink-faint); }
-  .board-row .squad { font-weight: 700; color: var(--ink); }
-  .board-row .kills { font: 700 12.5px/1 var(--font-mono); color: var(--ink-dim); }
-  .board-row .pts { font: 800 13.5px/1 var(--font-mono); color: var(--violet); font-variant-numeric: tabular-nums; }
-  .board-row.lead .squad { color: var(--violet); }
+  /* ============================================================
+     SECTIONS
+     ============================================================ */
+  .section { padding: 96px 0; position: relative; }
+  .section.tinted { background: var(--ground-2); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; gap: 44px; } }
+  @media (max-width: 900px) { .split.flip .col-a { order: 2; } .split.flip .col-b { order: 1; } }
+  .split.flip .col-a { order: 2; }
+  .split.flip .col-b { order: 1; }
 
-  /* ---------- How it works ---------- */
+  .feat-list { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+  .feat { display: flex; gap: 14px; align-items: flex-start; }
+  .feat .ic {
+    width: 40px; height: 40px; border-radius: 11px; flex: none; display: grid; place-items: center;
+    background: var(--violet-soft); border: 1px solid var(--violet-line); color: var(--violet);
+  }
+  .feat h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+  .feat p { font-size: 13.5px; line-height: 1.55; color: var(--ink-dim); }
+
+  /* HUD card */
+  .card {
+    position: relative; background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+    transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .card::before, .card::after {
+    content: ''; position: absolute; width: 15px; height: 15px; pointer-events: none;
+    border-color: color-mix(in srgb, var(--violet) 50%, transparent); transition: border-color .18s ease;
+  }
+  .card::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-radius: 7px 0 0 0; }
+  .card::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-radius: 0 0 7px 0; }
+  .card:hover { border-color: color-mix(in srgb, var(--violet) 42%, var(--line)); transform: translateY(-3px); box-shadow: 0 16px 38px color-mix(in srgb, var(--violet) 14%, transparent); }
+  .card:hover::before, .card:hover::after { border-color: var(--violet); }
+
+  /* ============================================================
+     LEADERBOARD WIDGET
+     ============================================================ */
+  .board { padding: 8px; }
+  .board-top { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px 11px; }
+  .board-top .k { font: 700 10.5px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-faint); }
+  .board-top .live-tag { display: inline-flex; align-items: center; gap: 6px; font: 700 10px/1 var(--font-mono); letter-spacing: .8px; color: var(--live); background: var(--live-soft); padding: 5px 9px; border-radius: 20px; }
+  .brow { display: grid; grid-template-columns: 26px 30px 1fr auto auto; gap: 11px; align-items: center; padding: 11px 15px; border-top: 1px solid var(--line-soft); }
+  .brow .rk { font: 800 12.5px/1 var(--font-mono); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .brow .sq { font-size: 13.5px; font-weight: 700; min-width: 0; }
+  .brow .kl { font: 600 11.5px/1 var(--font-mono); color: var(--ink-dim); }
+  .brow .pt { font: 800 13.5px/1 var(--font-mono); color: var(--violet); font-variant-numeric: tabular-nums; }
+  .brow.top .rk { color: var(--ember); }
+  .brow.top .sq { color: var(--violet-2); }
+
+  /* ============================================================
+     FRAGCOINS
+     ============================================================ */
+  .coin-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-top: 44px; }
+  @media (max-width: 900px) { .coin-grid { grid-template-columns: 1fr; } }
+  .wallet { padding: 30px; }
+  .coin-badge {
+    width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 22px;
+    background: linear-gradient(145deg, #FFD98A, #E0930F);
+    box-shadow: 0 0 34px rgba(240,166,58,.42), inset 0 -3px 8px rgba(0,0,0,.16);
+    font: 800 21px/1 var(--font-display); color: #4A2E02; letter-spacing: -.5px;
+  }
+  .wallet .k { font: 700 10.5px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 11px; }
+  .wallet .bal { display: flex; align-items: baseline; gap: 9px; margin-bottom: 8px; }
+  .wallet .bal b { font: 800 clamp(2.3rem, 4vw, 3.1rem)/1 var(--font-mono); color: var(--ember); font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .wallet .bal span { font: 700 15px/1 var(--font-mono); color: var(--ink-faint); }
+  .wallet .note { font-size: 13px; color: var(--ink-dim); margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+  .coin-side { display: grid; gap: 18px; align-content: start; }
+  .coin-side .card { padding: 24px; }
+  .coin-side .k { font: 700 10.5px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 12px; }
+  .coin-side .big { font: 800 clamp(1.8rem,3vw,2.4rem)/1 var(--font-display); letter-spacing: -1px; margin-bottom: 9px; }
+  .coin-side .big em { font-style: normal; color: var(--ember); }
+  .coin-side p { font-size: 13px; color: var(--ink-dim); line-height: 1.55; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip { font-size: 12.5px; font-weight: 700; color: var(--ink-dim); background: var(--panel-2); border: 1px solid var(--line); padding: 8px 13px; border-radius: 20px; }
+
+  /* ============================================================
+     PROFILE CARD
+     The banner cycles through several palettes rather than listing
+     named themes -- the in-app theme set changes over time, and a
+     hard-coded list here would silently go stale.
+     ============================================================ */
+  .pcard { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); max-width: 420px; margin-left: auto; }
+  @media (max-width: 900px) { .pcard { margin: 0 auto; } }
+  .pc-banner { position: relative; height: 132px; background: linear-gradient(135deg, #1a1030, #0a0614); overflow: hidden; }
+  .pc-layer { position: absolute; inset: 0; opacity: 0; animation: cyc 20s linear infinite; }
+  .pc-layer:nth-child(1) { background: linear-gradient(135deg, #1c1706, #FFB800, #171233, #FFE28A); animation-delay: 0s; }
+  .pc-layer:nth-child(2) { background: linear-gradient(135deg, #07060F, #6C3EFF, #4DB7FF, #7FE6FF); animation-delay: 5s; }
+  .pc-layer:nth-child(3) { background: linear-gradient(135deg, #0B0506, #B3261E, #FF7A18, #FFD98A); animation-delay: 10s; }
+  .pc-layer:nth-child(4) { background: linear-gradient(135deg, #160309, #E0245E, #FF7A5C, #FFD98A); animation-delay: 15s; }
+  @keyframes cyc {
+    0%   { opacity: 0; }
+    3%   { opacity: 1; }
+    22%  { opacity: 1; }
+    25%  { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  .pc-sheen { position: absolute; inset: 0; background: radial-gradient(circle at 28% 26%, rgba(255,255,255,.26), transparent 58%); }
+  .pc-body { padding: 0 22px 24px; position: relative; }
+  .pc-ring {
+    width: 82px; height: 82px; border-radius: 50%; margin-top: -41px; position: relative;
+    padding: 3px; background: conic-gradient(from 0deg, #FFD98A, #E0245E, #6C3EFF, #4DB7FF, #FFD98A);
+    animation: spin 9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pc-ring > span {
+    display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+    background: var(--panel); color: var(--ink); font: 800 25px/1 var(--font-display); letter-spacing: -.5px;
+    animation: spin 9s linear infinite reverse;
+  }
+  .pc-name { font: 800 20px/1.2 var(--font-display); letter-spacing: -.3px; margin: 15px 0 5px; }
+  .pc-handle { font: 600 12.5px/1 var(--font-mono); color: var(--ink-faint); margin-bottom: 17px; }
+  .pc-ids { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
+  .pc-id {
+    display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--font-mono); letter-spacing: .4px;
+    color: var(--violet); background: var(--violet-soft); border: 1px solid var(--violet-line); padding: 7px 10px; border-radius: 7px;
+  }
+  .pc-id svg { flex: none; }
+  .pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .pc-stat b { display: block; font: 800 19px/1 var(--font-mono); letter-spacing: -.5px; font-variant-numeric: tabular-nums; margin-bottom: 5px; }
+  .pc-stat.coin b { color: var(--ember); }
+  .pc-stat span { font: 700 9.5px/1.3 var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint); }
+
+  /* ============================================================
+     STEPS
+     ============================================================ */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 46px; }
   @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
-  .step-num { font: 800 13px/1 var(--font-mono); color: var(--violet); letter-spacing: 1px; margin-bottom: 14px; }
-  .step h4 { font: 800 17px/1.3 var(--font-display); letter-spacing: -0.2px; margin: 0 0 8px; }
-  .step p { font-size: 13.5px; line-height: 1.6; color: var(--ink-dim); margin: 0; }
-
-  /* ---------- Host band ---------- */
-  .host-band {
-    border-radius: 20px; padding: 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--violet) 12%, var(--panel)), var(--panel));
-    border: 1px solid var(--line);
+  .step .n {
+    display: flex; align-items: center; gap: 12px;
+    font: 800 12px/1 var(--font-mono); letter-spacing: 1.4px; color: var(--violet); margin-bottom: 16px;
   }
-  .host-band h3 { font: 800 22px/1.25 var(--font-display); letter-spacing: -0.3px; margin: 0 0 8px; max-width: 34ch; }
-  .host-band p { color: var(--ink-dim); margin: 0; max-width: 42ch; font-size: 14px; }
+  .step .n::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .step h4 { font: 800 18px/1.25 var(--font-display); letter-spacing: -.3px; margin-bottom: 9px; }
+  .step p { font-size: 13.5px; line-height: 1.6; color: var(--ink-dim); }
 
-  /* ---------- Final CTA ---------- */
-  .cta-band { text-align: center; padding: 100px 0; }
-  .cta-band .eyebrow-label { justify-content: center; display: flex; margin-bottom: 18px; }
-  .cta-band h2 { margin: 0 auto 16px; max-width: 20ch; }
-  .cta-band p { max-width: 46ch; margin: 0 auto 34px; color: var(--ink-dim); font-size: 15px; }
-  .cta-band .hero-actions { justify-content: center; margin-bottom: 0; }
+  /* ============================================================
+     HOST BAND
+     ============================================================ */
+  .band {
+    border-radius: 22px; padding: 46px; display: flex; align-items: center; justify-content: space-between;
+    gap: 28px; flex-wrap: wrap; border: 1px solid var(--line); position: relative; overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--violet) 14%, var(--panel)), var(--panel));
+  }
+  .band::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(115deg, transparent 0 22px, color-mix(in srgb, var(--violet) 6%, transparent) 22px 23px);
+  }
+  .band > * { position: relative; z-index: 1; }
+  .band h3 { font: 800 clamp(1.4rem,2vw,1.85rem)/1.2 var(--font-display); letter-spacing: -.5px; margin-bottom: 10px; max-width: 22ch; }
+  .band p { color: var(--ink-dim); font-size: 14.5px; max-width: 46ch; }
 
-  /* ---------- Reveal on scroll ---------- */
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
-  .reveal.in-view { opacity: 1; transform: none; }
+  /* ============================================================
+     FAQ
+     ============================================================ */
+  .faq { max-width: 780px; margin: 44px auto 0; }
+  .faq details {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+    margin-bottom: 11px; overflow: hidden; transition: border-color .18s ease;
+  }
+  .faq details[open] { border-color: var(--violet-line); }
+  .faq summary {
+    list-style: none; cursor: pointer; padding: 19px 22px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '+'; font: 400 22px/1 var(--font-body); color: var(--violet); flex: none; transition: transform .2s ease;
+  }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq .ans { padding: 0 22px 20px; font-size: 14px; line-height: 1.65; color: var(--ink-dim); }
 
-  /* ---------- Footer ---------- */
-  footer { border-top: 1px solid var(--line); padding: 56px 0 30px; }
-  .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
-  @media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr; gap: 30px; } }
-  .footer-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .footer-brand .mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(150deg, #1c1030, #0a0614); display: grid; place-items: center; padding: 6px; box-shadow: 0 0 0 1px rgba(139,92,246,0.35), 0 6px 18px rgba(139,92,246,0.2); flex: none; }
-  .footer-brand .mark svg { width: 100%; height: 100%; display: block; }
-  .footer-brand .wordmark { font: 800 14px/1 var(--font-display); letter-spacing: 1.6px; }
-  .footer-tag { color: var(--ink-dim); font-size: 13.5px; max-width: 34ch; line-height: 1.55; }
-  .footer-col .t { font: 700 11px/1 var(--font-mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 16px; }
-  .footer-col a { display: block; text-decoration: none; color: var(--ink-dim); font-size: 13.5px; margin-bottom: 11px; transition: color .15s ease; }
-  .footer-col a:hover { color: var(--violet); }
-  .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-faint); }
+  /* ============================================================
+     FINAL CTA
+     ============================================================ */
+  .final { padding: 100px 0; }
+  .final-panel {
+    border-radius: 26px; padding: 78px 40px; text-align: center; position: relative; overflow: hidden;
+    border: 1px solid var(--violet-line);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--violet) 20%, var(--panel)), var(--panel) 70%);
+  }
+  .final-panel::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+    background: repeating-linear-gradient(115deg, transparent 0 26px, color-mix(in srgb, var(--violet) 7%, transparent) 26px 27px);
+  }
+  .final-panel > * { position: relative; z-index: 1; }
+  .final-panel .eyebrow { justify-content: center; }
+  .final-panel h2 { font: 800 clamp(2.2rem,4.4vw,3.6rem)/1.05 var(--font-display); letter-spacing: -1.3px; margin: 0 auto 18px; max-width: 16ch; }
+  .final-panel p { color: var(--ink-dim); max-width: 44ch; margin: 0 auto 34px; font-size: 15.5px; }
+  .final-panel .hero-cta { justify-content: center; margin: 0; }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  footer { border-top: 1px solid var(--line); padding: 62px 0 32px; background: var(--ground-2); }
+  .fgrid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 46px; }
+  @media (max-width: 860px) { .fgrid { grid-template-columns: 1fr 1fr; gap: 34px; } }
+  @media (max-width: 520px) { .fgrid { grid-template-columns: 1fr; } }
+  .fbrand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .fbrand .mark { width: 34px; height: 34px; border-radius: 10px; flex: none; padding: 6px; background: linear-gradient(150deg,#1c1030,#0a0614); display: grid; place-items: center; box-shadow: 0 0 0 1px rgba(139,92,246,.35); }
+  .fbrand .mark svg { width: 100%; height: 100%; display: block; }
+  .fbrand .wordmark { font: 800 14px/1 var(--font-display); letter-spacing: 1.6px; }
+  .ftag { color: var(--ink-dim); font-size: 13.5px; line-height: 1.6; max-width: 32ch; }
+  .fcol .t { font: 700 10.5px/1 var(--font-mono); letter-spacing: 1.3px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 17px; }
+  .fcol a { display: block; color: var(--ink-dim); font-size: 13.5px; margin-bottom: 11px; transition: color .15s ease; }
+  .fcol a:hover { color: var(--violet); }
+  .fbot { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 26px; border-top: 1px solid var(--line); font: 600 12.5px/1.5 var(--font-mono); color: var(--ink-faint); }
+
+  /* ============================================================
+     REVEAL
+     ============================================================ */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
 </style>
 </head>
 <body>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="fragifyMark" viewBox="241.68 55.54 771.87 771.87">
-        <g clip-path="url(#markClip)">
-        <path d="M849.542 275.263L850.454 275.327C848.287 278.095 820.574 297.021 816.337 300.067C797.227 313.783 778.288 327.739 759.527 341.931C779.654 332.693 799.713 323.31 819.704 313.782C808.242 328.78 795.408 343.388 783.664 358.189C744.397 360.548 670.792 365.878 629.565 369.698C626.694 369.964 591.952 395.494 587.347 399.195C600.299 393.296 613.29 387.481 626.32 381.752C619.273 409.224 609.973 439.12 602.117 466.652C619.083 454.213 636.172 441.949 653.39 429.862C678.409 428.604 703.85 426.128 728.9 424.639C740.044 423.977 751.451 422.572 762.595 422.402C754.665 431.277 746.405 439.3 738.513 447.971C734.79 452.063 729.775 460.527 725.875 465.472C717.229 476.431 708.424 487.136 699.576 497.929C687.532 499.193 673.59 499.738 661.289 500.714L590.733 506.523C573.097 519.738 553.996 534.176 536.973 548.105C552.651 538.763 571.076 529.262 587.252 520.392L555.481 626.859C555.454 628.898 556.734 636.24 557.108 638.671C519.289 664.155 483.075 691.947 448.673 721.889C458.492 689.841 466.907 656.985 476.584 624.839C480.612 611.458 484.761 596.968 487.967 583.379C492.198 578.829 499.61 572.221 504.262 567.793C514.808 557.663 525.445 547.628 536.172 537.689C518.575 546.936 501.318 556.83 483.664 566.073L510.209 474.804C513.403 463.995 516.187 451.817 520.138 441.313C521.272 438.297 528.122 432.334 530.923 429.697C544.739 434.35 559.104 437.963 572.773 443.098C562.037 435.349 548.621 427.988 538.591 419.723C542.537 417.347 546.497 414.831 550.415 412.393C535.982 417.736 532.562 418.477 518.372 412.604C520.772 405.676 523.455 395.172 525.534 387.907L539.677 337.996C521.331 324.027 500.104 309.36 481.258 295.653C533.432 292.459 585.623 289.532 637.825 286.871C707.708 282.816 779.758 277.956 849.542 275.263Z" fill="url(#markPaint0)"/>
-        <path d="M750.998 183.623L780.983 197.048C784.044 198.384 789.794 200.708 792.457 202.302C794.092 202.79 794.086 202.558 795.31 203.523C800.258 205.265 805.003 207.466 809.798 209.598C812.467 210.738 817.274 212.61 819.692 213.875C824.879 215.99 833.714 219.319 838.368 221.916C845.33 224.044 859.217 230.274 866.393 233.24C882.619 239.973 898.919 246.507 915.298 252.842C903.211 282.521 890.756 312.048 877.935 341.417C882.435 339.901 904.503 332.034 907.852 331.393L914.177 329.118C915.151 331.472 914.434 330.411 916.804 332.102C922.351 330.389 933.526 326.379 938.29 329.743C926.889 336.592 915.696 342.717 904.264 349.338C924.488 341.645 956.212 330.037 976.902 323.934C961.331 376.671 945.38 429.297 929.062 481.807C923.209 477.587 932.51 463.103 932.834 456.734L932.167 456.308C931.597 459.236 929.522 460.11 930.146 463.307C922.811 462.962 920.515 460.403 914.385 459.191C910.258 458.376 908.109 460.78 905.372 463.726C916.247 426.866 926.925 389.952 937.426 352.984C893.175 366.417 856.927 383.133 815.939 403.79C817.653 399.443 819.839 395.324 821.848 391.088C830.738 372.35 839.788 353.625 848.661 334.884C852.224 327.345 856.621 320.564 860.392 313.261L889.893 255.311C876.141 255.364 862.321 256.439 848.569 256.855C842.476 257.039 835.992 257.668 829.961 256.753C824.407 255.911 740.962 217.687 732.745 212.74C731.214 208.676 710.427 204.314 710.463 198.891C713.035 196.304 719.905 194.638 723.45 193.209C734.258 188.848 730.4 197.213 736.058 199.645C738.752 199.214 740.277 197.864 742.573 196.327C741.942 193.655 741.33 191.283 742.56 188.881C744.642 188.934 744.593 189.037 746.516 188.319C747.979 186.478 747.63 187.371 747.349 184.463C749.326 183.252 748.255 183.717 750.998 183.623Z" fill="url(#markPaint1)"/>
-        <path d="M819.692 213.875C824.879 215.99 833.714 219.319 838.368 221.916C836.965 222.009 824.579 218.949 822.552 218.352C821.56 216.193 821.242 215.681 819.692 213.875Z" fill="#A342FA"/>
-        <path d="M795.311 203.523C800.258 205.265 805.003 207.466 809.798 209.598C807.514 210.991 806.534 211.858 804.128 211.605C800.001 205.134 799.713 208.087 795.311 203.523Z" fill="#A342FA"/>
-        <path d="M780.982 197.048C784.044 198.384 789.793 200.708 792.457 202.302C789.334 202.296 783.934 203.135 781.827 201.629C780.523 199.212 780.903 200.083 780.982 197.048Z" fill="#A342FA"/>
-        <path d="M907.852 331.393L914.177 329.118C915.151 331.472 914.434 330.411 916.804 332.102C912.885 333.014 911.14 334.138 907.852 331.393Z" fill="#9533F3"/>
-        <path d="M627.367 126.106C641.23 132.303 655.405 139.39 669.218 145.898C696.356 158.738 723.615 171.314 750.998 183.623C748.255 183.717 749.326 183.252 747.348 184.463C747.63 187.371 747.979 186.478 746.516 188.319C744.593 189.037 744.642 188.934 742.56 188.881C741.329 191.283 741.942 193.655 742.572 196.327C740.276 197.864 738.752 199.214 736.057 199.645C730.4 197.213 734.257 188.848 723.45 193.209C719.905 194.638 713.035 196.304 710.463 198.891C710.426 204.314 731.214 208.676 732.745 212.74C721.662 208.279 706.22 200.276 695.186 194.889C672.47 183.828 649.857 172.561 627.343 161.089C567.764 191.242 507.168 219.339 445.66 245.33C431.691 251.265 417.663 257.06 403.578 262.714C398.899 264.577 388.963 268.717 384.285 270.046C384.738 279.491 397.263 294.345 394.322 302.879C392.217 304.832 391.22 304.5 388.115 304.425C385.827 301.417 386.734 299.38 382.665 298.262C376.905 296.678 370.503 293.869 364.755 292.573C363.335 289.45 357.061 273.869 355.662 272.667C355.201 276.827 375.25 314.269 373.998 322.045C372.728 321.374 371.622 320.815 370.965 319.442C367.519 312.238 364.153 304.64 360.852 297.387L340.478 252.946C439.917 213.769 530.931 170.888 627.367 126.106Z" fill="#A342FA"/>
-        <path d="M364.755 292.573C370.503 293.869 376.905 296.678 382.665 298.262C386.734 299.38 385.827 301.417 388.115 304.425C391.22 304.5 392.217 304.832 394.322 302.879C397.263 294.345 384.738 279.491 384.286 270.046C388.251 276.563 399.301 304.453 403.009 313.038L443.241 405.736C414.383 390.497 384.511 377.26 353.837 366.12C344.029 362.465 328.972 356.827 319.101 354.558L341.635 428.357C345.598 441.169 350.541 455.637 353.686 468.556C355.91 474.78 358.054 481.742 359.817 488.128C366.054 510.734 373.937 533.222 380.1 555.802C379.557 559.928 384.344 574.606 385.835 579.642C384.26 578.264 383.269 576.849 381.984 575.21C363.362 581.649 356.993 565.272 346.576 572.032C345.131 569.291 344.006 566.547 341.276 564.936C338.535 561.025 332.05 548.787 329.317 543.858L309.782 509.313C323.674 524.435 338.867 541.078 352.436 556.369C344.573 535.404 339.226 513.059 331.946 491.841C330.678 488.145 329.171 483.573 328.384 479.804C322.23 463.64 315.415 439.955 310.144 423.254L277.587 321.146C313.477 328.716 349.08 337.59 384.325 347.75C382.515 342.82 379.944 337.182 377.856 332.29C380.013 331.929 381.573 331.542 383.697 330.995L394.383 336.804C385.47 330.187 384.447 327.321 373.998 322.045C375.25 314.269 355.201 276.827 355.662 272.667C357.061 273.869 363.335 289.45 364.755 292.573Z" fill="url(#markPaint2)"/>
-        <path d="M339.096 423.821C339.751 426.726 342.062 433.012 343.065 436.346C346.426 447.514 350.067 458.376 352.92 469.714L353.686 468.556C355.91 474.78 358.054 481.742 359.817 488.128C366.054 510.734 373.937 533.222 380.1 555.802C379.557 559.928 384.344 574.606 385.835 579.643C384.261 578.264 383.269 576.849 381.985 575.21C363.363 581.649 356.993 565.272 346.576 572.032C345.131 569.292 344.006 566.547 341.276 564.936C338.535 561.025 332.05 548.787 329.317 543.858L309.782 509.313C323.674 524.435 338.867 541.078 352.436 556.369C344.573 535.404 339.226 513.059 331.946 491.841C330.678 488.145 329.171 483.573 328.384 479.804C329.738 474.495 316.301 444.682 315.925 437.08C315.404 426.524 331.326 424.191 339.096 423.821Z" fill="#5C15B2"/>
-        <path d="M880.096 418.096C878.48 426.618 874.291 434.143 872.65 441.974C865.131 462.785 858.77 485.345 851.03 506.234C849.028 511.625 843.633 530.185 841.123 533.909C832.973 545.99 822.074 558.529 813.159 570.522C808.444 576.858 801.048 588.135 794.386 592.186C794.159 592.271 793.933 592.355 793.706 592.439C792.365 589.757 799.627 580.43 801.268 578.082C798.2 579.878 784.344 589.248 783.058 589.753C777.051 592.776 761.799 598.539 757.28 602.674C757.868 605.912 756.527 604.61 755.866 608.424L754.169 609.604C750.881 609.456 747.152 611.946 744.385 609.861L744.146 610.156C739.297 612.611 730.743 618.495 725.82 621.495C712.912 629.357 700.115 637.734 687.092 645.424C695.223 638.524 705.981 627.569 713.831 619.995C729.451 604.841 745.199 589.82 761.082 574.936C780.162 557.301 799.045 539.448 817.721 521.383C825.191 514.276 834.418 506.069 841.454 498.732C844.074 495.997 850.24 480.867 852.053 476.529C854.514 472.569 859.443 461.806 861.696 457.049C867.734 444.02 873.869 431.036 880.096 418.096Z" fill="#9533F3"/>
-        <path d="M757.28 602.674C757.868 605.912 756.527 604.61 755.865 608.424L754.169 609.604C750.881 609.456 747.152 611.946 744.385 609.861C748.653 608.854 753.41 605.166 757.28 602.674Z" fill="#5C15B2"/>
-        <path d="M905.372 463.726C908.109 460.78 910.258 458.376 914.385 459.191C920.514 460.403 922.811 462.962 930.146 463.307C929.521 460.11 931.597 459.236 932.167 456.308L932.834 456.734C932.509 463.103 923.209 477.587 929.062 481.807C922.627 505.463 915.622 528.96 908.048 552.276L938.204 515.768C943.176 509.721 948.65 502.439 953.787 496.747L954.626 498.731C941.774 523.039 927.446 547.785 914.238 572.011C911.336 577.342 899.457 598.708 896.579 602.61L895.79 602.468C896.714 599.986 897.351 600.435 896.684 597.956C895.416 596.877 874.788 589.611 870.299 587.609L870.612 586.546C871.591 583.348 871.812 583.185 871.414 579.804C872.449 574.431 876.624 561.058 878.284 555.337C885.656 529.896 890.401 509.16 906.303 487.51C903.321 489.391 899.929 491.154 896.818 492.863C900.621 482.556 901.986 473.509 905.372 463.726Z" fill="url(#markPaint3)"/>
-        <path d="M627.435 186.842C672.268 212.056 728.514 238.555 775.539 260.141C770.218 260.06 747.306 261.474 744.899 260.411C708.724 244.399 660.658 216.666 627.349 197.705C608.4 209.18 582.899 222.264 563.183 232.515C523.748 253.019 481.828 273.08 440.12 288.334C443.362 296.899 448.157 306.269 450.659 314.063L450.309 314.382C447.825 310.089 446.662 305.541 444.65 301.059C442.783 296.899 440.677 293.343 438.996 289.038C440.823 286.325 443.195 287.422 445.272 284.848L444.864 283.823C442.208 283.567 440.034 285.047 437.164 285.369C433.141 285.82 429.358 285.047 425.399 284.398L424.578 283.802L424.058 284.502C425.089 290.855 429.956 298.259 428.843 303.243C424.616 296.968 420.429 288.751 416.635 282.003C455.221 268.756 497.792 249.817 534.735 232.451C566.012 218.028 596.921 202.82 627.435 186.842Z" fill="url(#markPaint4)"/>
-        <path d="M871.414 579.804C871.812 583.185 871.591 583.348 870.612 586.546L870.299 587.609C874.788 589.611 895.416 596.877 896.684 597.956C897.351 600.435 896.714 599.986 895.79 602.468L896.58 602.61C891.295 613.144 884.836 623.381 878.976 633.613C874.965 640.618 870.955 649.906 865.615 655.882C856.78 665.777 745.885 741.115 730.725 748.157C741.599 738.072 751.978 727.357 762.718 717.107C793.216 687.532 824.597 658.883 856.816 631.194C861.433 614.276 866.24 596.53 871.414 579.804Z" fill="url(#markPaint5)"/>
-        <path d="M757.28 602.674C761.799 598.539 777.052 592.776 783.058 589.753C782.526 593.455 779.029 596.156 776.182 598.92C779.066 596.87 783.285 593.33 786.573 593.042L787.926 593.733C789.892 602.439 760.293 644.004 754.023 651.682C766.091 643.771 778.27 636.025 790.553 628.445C793.774 626.431 804.293 620.173 806.522 618.146L807.263 619.303C771.688 650.586 735.997 683.332 699.95 713.972C708.229 696.215 716.195 678.311 723.842 660.273C727.828 650.751 735.501 630.006 740.981 621.826C741.856 618.373 744.201 613.015 744.146 610.156L744.385 609.861C747.153 611.946 750.882 609.456 754.17 609.604L755.866 608.424C756.527 604.61 757.868 605.912 757.28 602.674Z" fill="#6D19CF"/>
-        <path d="M744.385 609.861C747.152 611.946 750.881 609.456 754.169 609.604L744.422 619.45L740.98 621.826C741.856 618.373 744.201 613.015 744.146 610.156L744.385 609.861Z" fill="#310570"/>
-        <path d="M755.866 608.424L756.301 609.007C754.654 611.855 747.918 620.779 744.422 619.45L754.17 609.604L755.866 608.424Z" fill="#9533F3"/>
-        <path d="M548.621 676.75C551.4 678.697 556.165 681.838 558.526 684.006C561.262 685.947 565.992 689.063 568.453 691.053C585.967 703.373 610.107 721.687 627.661 732.341C645.92 719.868 664.559 706.661 683.081 694.715C684.501 693.184 688.751 690.527 690.673 689.241C684.318 699.485 680.668 711.486 674.184 721.632C669.243 729.359 637.189 750.508 627.398 757.929C597.731 737.19 564.058 709.453 535.409 686.89C539.892 683.614 544.298 680.234 548.621 676.75Z" fill="#310570"/>
-        <path d="M568.453 691.053C585.967 703.373 610.107 721.687 627.661 732.341C645.92 719.868 664.559 706.661 683.081 694.715C683.222 695.039 683.142 695.419 683.154 695.768C664.485 710.273 646.637 723.371 627.539 737.307C608.305 724.179 585.666 706.496 567.109 692.168L568.453 691.053Z" fill="#6D19CF"/>
-        <path d="M558.526 684.006C561.262 685.947 565.992 689.063 568.453 691.053L567.109 692.168C564.342 690.484 560.182 687.961 558.308 685.451L558.526 684.006Z" fill="#5C15B2"/>
-        <path d="M380.1 555.802C386.522 573.663 394.747 602.732 399.717 621.22C413.124 633.79 428.3 646.649 442.19 658.889C440.183 665.82 438.129 672.745 436.028 679.646L435.578 679.279C425.699 671.215 414.436 664.179 404.012 656.776C400.007 653.929 395.394 651.211 391.88 647.8C388.879 644.885 344.195 572.218 341.276 564.936C344.006 566.547 345.131 569.291 346.575 572.032C356.993 565.272 363.362 581.649 381.984 575.21C383.269 576.849 384.26 578.264 385.835 579.642C384.344 574.606 379.557 559.928 380.1 555.802Z" fill="#310570"/>
-        <path d="M378.153 428.575C376.741 424.601 374.822 419.748 374.177 415.675C375.7 417.673 380.655 428.811 381.992 431.673C386.466 441.245 391.02 450.777 395.653 460.273C397.796 464.696 401.322 472.449 403.778 476.489C405.419 480.25 410.37 492.414 412.239 495.195C420.385 507.315 430.613 520.09 439.414 531.9L447.006 542.337C449.695 545.301 452.478 549.445 454.851 552.773C456.964 555.006 458.02 556.358 459.847 558.843C457.783 565.038 456.284 570.601 454.613 576.893C449.256 571.127 441.177 562.926 436.419 556.999C435.281 555.831 433.777 554.016 432.664 552.748C429.629 549.434 415.742 535.783 414.607 532.828C401.624 499.037 391.092 462.362 378.153 428.575Z" fill="#9533F3"/>
-        <path d="M436.419 557C436.704 554.958 435.59 551.741 435.005 549.57C437.229 548.35 446.508 555.757 454.851 552.773C456.964 555.006 458.02 556.358 459.848 558.843C457.783 565.038 456.284 570.601 454.613 576.893C449.256 571.127 441.177 562.926 436.419 557Z" fill="#5C15B2"/>
-        <path d="M439.414 531.901L447.006 542.337C449.695 545.301 452.478 549.445 454.851 552.773C446.509 555.757 437.229 548.35 435.005 549.57C435.59 551.741 436.704 554.958 436.419 557C435.281 555.831 433.778 554.016 432.664 552.748C434.184 546.376 429.976 543.556 425.788 539.317L434.33 540.343C435.429 538.969 435.278 536.514 435.385 534.635C436.826 532.572 436.723 533.109 439.414 531.901Z" fill="#6D19CF"/>
-        <path d="M439.414 531.901L447.006 542.337C444.394 542.8 437.302 540.995 434.33 540.343C435.429 538.969 435.278 536.514 435.385 534.635C436.825 532.572 436.723 533.109 439.414 531.901Z" fill="#6D19CF"/>
-        <path d="M868.964 419.552C851.606 427.53 833.879 434.908 816.582 443.052C813.024 444.726 809.197 446.558 805.505 447.845L804.899 447.312C819.515 439.173 837.639 424.142 852.695 414.873C866.742 406.224 878.057 400.484 892.716 392.821C890.095 400.257 877.157 439.463 872.65 441.974C874.291 434.143 878.48 426.618 880.096 418.096C873.869 431.036 867.734 444.02 861.696 457.049C859.443 461.806 854.514 472.569 852.053 476.529C851.808 475.922 851.354 474.88 851.52 474.317C856.486 457.518 863.631 435.814 868.964 419.552Z" fill="url(#markPaint6)"/>
-        <path d="M403.994 571.003C420.526 585.371 439.321 599.145 455.426 613.303L450.814 628.433C450.011 627.778 444.151 623.051 443.813 622.604C439.406 619.132 424.421 607.956 422.077 603.691C418.373 596.952 413.918 587.328 409.973 580.022C407.818 577.147 405.921 574.04 403.994 571.003Z" fill="#310570"/>
-        <path d="M409.973 580.022C412.59 581.424 414.993 586.994 416.425 589.9L418.363 589.267L416.66 585.689L417.205 585.277C424.393 588.618 422.658 606.915 440.016 612.384C442.858 615.691 443.945 616.872 444.357 621.146L443.813 622.604C439.406 619.132 424.421 607.956 422.077 603.691C418.372 596.952 413.918 587.328 409.973 580.022Z" fill="#5C15B2"/>
-        <path d="M806.522 618.146C806.62 617.534 806.718 616.928 806.809 616.315C816.061 608.309 835.073 594.798 844.025 588.325C845.807 587.043 847.632 585.819 849.493 584.654C840.107 603.386 834.222 616.995 815.602 627.723C809.571 631.194 794.11 644.445 789.285 646.343L788.422 645.81L790.491 644.169C796.37 639.509 810.048 626.082 812.351 618.832L812.094 617.522C809.834 617.319 809.338 617.699 807.263 619.303L806.522 618.146Z" fill="#19192C"/>
-        <path d="M363.113 393.844C381.841 402.663 399.373 412.36 416.375 424.12C418.877 425.851 423.819 428.708 425.443 430.783C422.896 431.493 391.589 406.37 385.274 407.099C384.894 408.018 381.875 415.593 381.863 415.77C383.19 417.355 383.03 418.487 383.183 420.45C380.948 425.833 380.474 425.554 382.765 430.947C387.889 443.012 397.405 457.812 401.482 469.891L402.071 470.093C401.952 467.904 400.48 464.597 399.992 461.932C398.861 455.757 386.515 424.734 387.175 419.766C392.171 421.202 431.493 438.29 434.632 440.584C433.114 440.935 392.586 422.478 387.32 420.317C390.284 429.99 404.697 469.248 403.778 476.489C401.322 472.449 397.796 464.696 395.653 460.273C391.02 450.778 386.466 441.245 381.992 431.673C380.655 428.811 375.7 417.673 374.177 415.675C374.822 419.748 376.741 424.601 378.153 428.575C373.422 424.21 366.167 401.34 363.113 393.844Z" fill="#19192C"/>
-        <path d="M512.328 702.816C515.679 704.083 557.547 744.22 562.083 748.861C559.018 747.012 556.016 744.881 553.08 742.83C537.253 734.104 515.976 721.142 500.762 711.284C504.601 708.437 508.456 705.614 512.328 702.816Z" fill="#0B012D"/>
-        <path d="M676.603 1021.33L679.358 1021.34C681.446 1021.33 682.389 1021.01 684.055 1022.26C685.089 1024.19 684.532 1026.06 684.263 1028.34C682.095 1028.54 679.083 1029.09 677.344 1028.04C676.107 1026.18 676.529 1023.68 676.603 1021.33Z" fill="black"/>
-        <path d="M478.362 1021.4C481.792 1021.32 483.608 1020.79 486.052 1022.77C486.735 1024.86 486.227 1026.68 485.915 1028.9L478.345 1029.22L478.362 1021.4Z" fill="black"/>
-        <path d="M884.67 495.245L885.178 495.857C885.043 500.834 887.052 503.82 889.25 508.314C887.621 510.099 886.011 512.072 884.443 513.924C884.021 518.078 884.094 518.94 884.89 523.049L885.092 524.079L884.529 524.751L882.502 523.506C880.273 525.652 875.528 545.719 873.795 549.979C871.677 555.186 868.738 560.827 866.57 565.922C865.737 568.193 864.115 571.106 862.97 573.32C865.59 555.905 870.856 540.442 875.736 523.59C878.161 515.21 881.369 503.016 884.67 495.245Z" fill="#19192C"/>
-        <path d="M914.177 329.118C931.787 323.004 949.507 317.212 967.331 311.745L968.029 313.496C958.11 318.677 947.896 323.999 938.289 329.743C933.526 326.379 922.351 330.389 916.804 332.102C914.434 330.411 915.15 331.472 914.177 329.118Z" fill="#A342FA"/>
-        <path d="M428.843 303.243C429.956 298.259 425.089 290.855 424.058 284.502L424.578 283.802L425.399 284.398L424.669 284.706C425.373 287.105 424.947 287.134 426.526 288.399C429.688 288.418 431.367 287.955 433.884 289.402C437.892 297.216 426.734 297.508 432.092 307.676C434.701 312.629 445.105 327.416 445.431 331.379C445.001 331.125 429.957 305.874 428.843 303.243Z" fill="#19192C"/>
-        <path d="M980.165 307.271C976.467 309.993 972.254 311.69 968.029 313.496L967.331 311.745C971.574 310.189 975.836 308.566 980.165 307.271Z" fill="#9533F3"/>
-        <path d="M961.637 486.201C959.371 491.12 957.516 494.091 954.626 498.731L953.787 496.747C956.402 493.119 958.863 489.702 961.637 486.201Z" fill="#5C15B2"/>
-        </g>
-        <defs>
-        <linearGradient id="markPaint0" x1="649.3" y1="717.725" x2="648.173" y2="276.645" gradientUnits="userSpaceOnUse"><stop stop-color="#D6D5D6"/><stop offset="1" stop-color="white"/></linearGradient>
-        <linearGradient id="markPaint1" x1="784.038" y1="406.399" x2="873.092" y2="232.757" gradientUnits="userSpaceOnUse"><stop stop-color="#6A19D0"/><stop offset="1" stop-color="#A843FF"/></linearGradient>
-        <linearGradient id="markPaint2" x1="411.36" y1="429.17" x2="298.53" y2="305.113" gradientUnits="userSpaceOnUse"><stop stop-color="#6714D5"/><stop offset="1" stop-color="#A944FF"/></linearGradient>
-        <linearGradient id="markPaint3" x1="921.935" y1="593.403" x2="896.481" y2="461.822" gradientUnits="userSpaceOnUse"><stop stop-color="#2E0369"/><stop offset="1" stop-color="#7220D3"/></linearGradient>
-        <linearGradient id="markPaint4" x1="589.297" y1="190.606" x2="596.061" y2="287.66" gradientUnits="userSpaceOnUse"><stop stop-color="#111121"/><stop offset="1" stop-color="#2C2B42"/></linearGradient>
-        <linearGradient id="markPaint5" x1="822.442" y1="736.419" x2="807.214" y2="593.917" gradientUnits="userSpaceOnUse"><stop stop-color="#010019"/><stop offset="1" stop-color="#2C056A"/></linearGradient>
-        <linearGradient id="markPaint6" x1="808.965" y1="420.509" x2="884.076" y2="432.979" gradientUnits="userSpaceOnUse"><stop stop-color="#0F0F1D"/><stop offset="1" stop-color="#27273F"/></linearGradient>
-        <clipPath id="markClip"><rect width="1254" height="1254" fill="white" transform="translate(241.68 55.54)"/></clipPath>
-        </defs>
-      </symbol>
-    </defs>
-  </svg>
+<!-- ================= LOGO SYMBOL (defined once) ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="fragifyMark" viewBox="241.68 55.54 771.87 771.87">
+      <g clip-path="url(#markClip)">
+      <path d="M849.542 275.263L850.454 275.327C848.287 278.095 820.574 297.021 816.337 300.067C797.227 313.783 778.288 327.739 759.527 341.931C779.654 332.693 799.713 323.31 819.704 313.782C808.242 328.78 795.408 343.388 783.664 358.189C744.397 360.548 670.792 365.878 629.565 369.698C626.694 369.964 591.952 395.494 587.347 399.195C600.299 393.296 613.29 387.481 626.32 381.752C619.273 409.224 609.973 439.12 602.117 466.652C619.083 454.213 636.172 441.949 653.39 429.862C678.409 428.604 703.85 426.128 728.9 424.639C740.044 423.977 751.451 422.572 762.595 422.402C754.665 431.277 746.405 439.3 738.513 447.971C734.79 452.063 729.775 460.527 725.875 465.472C717.229 476.431 708.424 487.136 699.576 497.929C687.532 499.193 673.59 499.738 661.289 500.714L590.733 506.523C573.097 519.738 553.996 534.176 536.973 548.105C552.651 538.763 571.076 529.262 587.252 520.392L555.481 626.859C555.454 628.898 556.734 636.24 557.108 638.671C519.289 664.155 483.075 691.947 448.673 721.889C458.492 689.841 466.907 656.985 476.584 624.839C480.612 611.458 484.761 596.968 487.967 583.379C492.198 578.829 499.61 572.221 504.262 567.793C514.808 557.663 525.445 547.628 536.172 537.689C518.575 546.936 501.318 556.83 483.664 566.073L510.209 474.804C513.403 463.995 516.187 451.817 520.138 441.313C521.272 438.297 528.122 432.334 530.923 429.697C544.739 434.35 559.104 437.963 572.773 443.098C562.037 435.349 548.621 427.988 538.591 419.723C542.537 417.347 546.497 414.831 550.415 412.393C535.982 417.736 532.562 418.477 518.372 412.604C520.772 405.676 523.455 395.172 525.534 387.907L539.677 337.996C521.331 324.027 500.104 309.36 481.258 295.653C533.432 292.459 585.623 289.532 637.825 286.871C707.708 282.816 779.758 277.956 849.542 275.263Z" fill="url(#markPaint0)"/>
+      <path d="M750.998 183.623L780.983 197.048C784.044 198.384 789.794 200.708 792.457 202.302C794.092 202.79 794.086 202.558 795.31 203.523C800.258 205.265 805.003 207.466 809.798 209.598C812.467 210.738 817.274 212.61 819.692 213.875C824.879 215.99 833.714 219.319 838.368 221.916C845.33 224.044 859.217 230.274 866.393 233.24C882.619 239.973 898.919 246.507 915.298 252.842C903.211 282.521 890.756 312.048 877.935 341.417C882.435 339.901 904.503 332.034 907.852 331.393L914.177 329.118C915.151 331.472 914.434 330.411 916.804 332.102C922.351 330.389 933.526 326.379 938.29 329.743C926.889 336.592 915.696 342.717 904.264 349.338C924.488 341.645 956.212 330.037 976.902 323.934C961.331 376.671 945.38 429.297 929.062 481.807C923.209 477.587 932.51 463.103 932.834 456.734L932.167 456.308C931.597 459.236 929.522 460.11 930.146 463.307C922.811 462.962 920.515 460.403 914.385 459.191C910.258 458.376 908.109 460.78 905.372 463.726C916.247 426.866 926.925 389.952 937.426 352.984C893.175 366.417 856.927 383.133 815.939 403.79C817.653 399.443 819.839 395.324 821.848 391.088C830.738 372.35 839.788 353.625 848.661 334.884C852.224 327.345 856.621 320.564 860.392 313.261L889.893 255.311C876.141 255.364 862.321 256.439 848.569 256.855C842.476 257.039 835.992 257.668 829.961 256.753C824.407 255.911 740.962 217.687 732.745 212.74C731.214 208.676 710.427 204.314 710.463 198.891C713.035 196.304 719.905 194.638 723.45 193.209C734.258 188.848 730.4 197.213 736.058 199.645C738.752 199.214 740.277 197.864 742.573 196.327C741.942 193.655 741.33 191.283 742.56 188.881C744.642 188.934 744.593 189.037 746.516 188.319C747.979 186.478 747.63 187.371 747.349 184.463C749.326 183.252 748.255 183.717 750.998 183.623Z" fill="url(#markPaint1)"/>
+      <path d="M819.692 213.875C824.879 215.99 833.714 219.319 838.368 221.916C836.965 222.009 824.579 218.949 822.552 218.352C821.56 216.193 821.242 215.681 819.692 213.875Z" fill="#A342FA"/>
+      <path d="M795.311 203.523C800.258 205.265 805.003 207.466 809.798 209.598C807.514 210.991 806.534 211.858 804.128 211.605C800.001 205.134 799.713 208.087 795.311 203.523Z" fill="#A342FA"/>
+      <path d="M780.982 197.048C784.044 198.384 789.793 200.708 792.457 202.302C789.334 202.296 783.934 203.135 781.827 201.629C780.523 199.212 780.903 200.083 780.982 197.048Z" fill="#A342FA"/>
+      <path d="M907.852 331.393L914.177 329.118C915.151 331.472 914.434 330.411 916.804 332.102C912.885 333.014 911.14 334.138 907.852 331.393Z" fill="#9533F3"/>
+      <path d="M627.367 126.106C641.23 132.303 655.405 139.39 669.218 145.898C696.356 158.738 723.615 171.314 750.998 183.623C748.255 183.717 749.326 183.252 747.348 184.463C747.63 187.371 747.979 186.478 746.516 188.319C744.593 189.037 744.642 188.934 742.56 188.881C741.329 191.283 741.942 193.655 742.572 196.327C740.276 197.864 738.752 199.214 736.057 199.645C730.4 197.213 734.257 188.848 723.45 193.209C719.905 194.638 713.035 196.304 710.463 198.891C710.426 204.314 731.214 208.676 732.745 212.74C721.662 208.279 706.22 200.276 695.186 194.889C672.47 183.828 649.857 172.561 627.343 161.089C567.764 191.242 507.168 219.339 445.66 245.33C431.691 251.265 417.663 257.06 403.578 262.714C398.899 264.577 388.963 268.717 384.285 270.046C384.738 279.491 397.263 294.345 394.322 302.879C392.217 304.832 391.22 304.5 388.115 304.425C385.827 301.417 386.734 299.38 382.665 298.262C376.905 296.678 370.503 293.869 364.755 292.573C363.335 289.45 357.061 273.869 355.662 272.667C355.201 276.827 375.25 314.269 373.998 322.045C372.728 321.374 371.622 320.815 370.965 319.442C367.519 312.238 364.153 304.64 360.852 297.387L340.478 252.946C439.917 213.769 530.931 170.888 627.367 126.106Z" fill="#A342FA"/>
+      <path d="M364.755 292.573C370.503 293.869 376.905 296.678 382.665 298.262C386.734 299.38 385.827 301.417 388.115 304.425C391.22 304.5 392.217 304.832 394.322 302.879C397.263 294.345 384.738 279.491 384.286 270.046C388.251 276.563 399.301 304.453 403.009 313.038L443.241 405.736C414.383 390.497 384.511 377.26 353.837 366.12C344.029 362.465 328.972 356.827 319.101 354.558L341.635 428.357C345.598 441.169 350.541 455.637 353.686 468.556C355.91 474.78 358.054 481.742 359.817 488.128C366.054 510.734 373.937 533.222 380.1 555.802C379.557 559.928 384.344 574.606 385.835 579.642C384.26 578.264 383.269 576.849 381.984 575.21C363.362 581.649 356.993 565.272 346.576 572.032C345.131 569.291 344.006 566.547 341.276 564.936C338.535 561.025 332.05 548.787 329.317 543.858L309.782 509.313C323.674 524.435 338.867 541.078 352.436 556.369C344.573 535.404 339.226 513.059 331.946 491.841C330.678 488.145 329.171 483.573 328.384 479.804C322.23 463.64 315.415 439.955 310.144 423.254L277.587 321.146C313.477 328.716 349.08 337.59 384.325 347.75C382.515 342.82 379.944 337.182 377.856 332.29C380.013 331.929 381.573 331.542 383.697 330.995L394.383 336.804C385.47 330.187 384.447 327.321 373.998 322.045C375.25 314.269 355.201 276.827 355.662 272.667C357.061 273.869 363.335 289.45 364.755 292.573Z" fill="url(#markPaint2)"/>
+      <path d="M339.096 423.821C339.751 426.726 342.062 433.012 343.065 436.346C346.426 447.514 350.067 458.376 352.92 469.714L353.686 468.556C355.91 474.78 358.054 481.742 359.817 488.128C366.054 510.734 373.937 533.222 380.1 555.802C379.557 559.928 384.344 574.606 385.835 579.643C384.261 578.264 383.269 576.849 381.985 575.21C363.363 581.649 356.993 565.272 346.576 572.032C345.131 569.292 344.006 566.547 341.276 564.936C338.535 561.025 332.05 548.787 329.317 543.858L309.782 509.313C323.674 524.435 338.867 541.078 352.436 556.369C344.573 535.404 339.226 513.059 331.946 491.841C330.678 488.145 329.171 483.573 328.384 479.804C329.738 474.495 316.301 444.682 315.925 437.08C315.404 426.524 331.326 424.191 339.096 423.821Z" fill="#5C15B2"/>
+      <path d="M880.096 418.096C878.48 426.618 874.291 434.143 872.65 441.974C865.131 462.785 858.77 485.345 851.03 506.234C849.028 511.625 843.633 530.185 841.123 533.909C832.973 545.99 822.074 558.529 813.159 570.522C808.444 576.858 801.048 588.135 794.386 592.186C794.159 592.271 793.933 592.355 793.706 592.439C792.365 589.757 799.627 580.43 801.268 578.082C798.2 579.878 784.344 589.248 783.058 589.753C777.051 592.776 761.799 598.539 757.28 602.674C757.868 605.912 756.527 604.61 755.866 608.424L754.169 609.604C750.881 609.456 747.152 611.946 744.385 609.861L744.146 610.156C739.297 612.611 730.743 618.495 725.82 621.495C712.912 629.357 700.115 637.734 687.092 645.424C695.223 638.524 705.981 627.569 713.831 619.995C729.451 604.841 745.199 589.82 761.082 574.936C780.162 557.301 799.045 539.448 817.721 521.383C825.191 514.276 834.418 506.069 841.454 498.732C844.074 495.997 850.24 480.867 852.053 476.529C854.514 472.569 859.443 461.806 861.696 457.049C867.734 444.02 873.869 431.036 880.096 418.096Z" fill="#9533F3"/>
+      <path d="M757.28 602.674C757.868 605.912 756.527 604.61 755.865 608.424L754.169 609.604C750.881 609.456 747.152 611.946 744.385 609.861C748.653 608.854 753.41 605.166 757.28 602.674Z" fill="#5C15B2"/>
+      <path d="M905.372 463.726C908.109 460.78 910.258 458.376 914.385 459.191C920.514 460.403 922.811 462.962 930.146 463.307C929.521 460.11 931.597 459.236 932.167 456.308L932.834 456.734C932.509 463.103 923.209 477.587 929.062 481.807C922.627 505.463 915.622 528.96 908.048 552.276L938.204 515.768C943.176 509.721 948.65 502.439 953.787 496.747L954.626 498.731C941.774 523.039 927.446 547.785 914.238 572.011C911.336 577.342 899.457 598.708 896.579 602.61L895.79 602.468C896.714 599.986 897.351 600.435 896.684 597.956C895.416 596.877 874.788 589.611 870.299 587.609L870.612 586.546C871.591 583.348 871.812 583.185 871.414 579.804C872.449 574.431 876.624 561.058 878.284 555.337C885.656 529.896 890.401 509.16 906.303 487.51C903.321 489.391 899.929 491.154 896.818 492.863C900.621 482.556 901.986 473.509 905.372 463.726Z" fill="url(#markPaint3)"/>
+      <path d="M627.435 186.842C672.268 212.056 728.514 238.555 775.539 260.141C770.218 260.06 747.306 261.474 744.899 260.411C708.724 244.399 660.658 216.666 627.349 197.705C608.4 209.18 582.899 222.264 563.183 232.515C523.748 253.019 481.828 273.08 440.12 288.334C443.362 296.899 448.157 306.269 450.659 314.063L450.309 314.382C447.825 310.089 446.662 305.541 444.65 301.059C442.783 296.899 440.677 293.343 438.996 289.038C440.823 286.325 443.195 287.422 445.272 284.848L444.864 283.823C442.208 283.567 440.034 285.047 437.164 285.369C433.141 285.82 429.358 285.047 425.399 284.398L424.578 283.802L424.058 284.502C425.089 290.855 429.956 298.259 428.843 303.243C424.616 296.968 420.429 288.751 416.635 282.003C455.221 268.756 497.792 249.817 534.735 232.451C566.012 218.028 596.921 202.82 627.435 186.842Z" fill="url(#markPaint4)"/>
+      <path d="M871.414 579.804C871.812 583.185 871.591 583.348 870.612 586.546L870.299 587.609C874.788 589.611 895.416 596.877 896.684 597.956C897.351 600.435 896.714 599.986 895.79 602.468L896.58 602.61C891.295 613.144 884.836 623.381 878.976 633.613C874.965 640.618 870.955 649.906 865.615 655.882C856.78 665.777 745.885 741.115 730.725 748.157C741.599 738.072 751.978 727.357 762.718 717.107C793.216 687.532 824.597 658.883 856.816 631.194C861.433 614.276 866.24 596.53 871.414 579.804Z" fill="url(#markPaint5)"/>
+      <path d="M757.28 602.674C761.799 598.539 777.052 592.776 783.058 589.753C782.526 593.455 779.029 596.156 776.182 598.92C779.066 596.87 783.285 593.33 786.573 593.042L787.926 593.733C789.892 602.439 760.293 644.004 754.023 651.682C766.091 643.771 778.27 636.025 790.553 628.445C793.774 626.431 804.293 620.173 806.522 618.146L807.263 619.303C771.688 650.586 735.997 683.332 699.95 713.972C708.229 696.215 716.195 678.311 723.842 660.273C727.828 650.751 735.501 630.006 740.981 621.826C741.856 618.373 744.201 613.015 744.146 610.156L744.385 609.861C747.153 611.946 750.882 609.456 754.17 609.604L755.866 608.424C756.527 604.61 757.868 605.912 757.28 602.674Z" fill="#6D19CF"/>
+      <path d="M744.385 609.861C747.152 611.946 750.881 609.456 754.169 609.604L744.422 619.45L740.98 621.826C741.856 618.373 744.201 613.015 744.146 610.156L744.385 609.861Z" fill="#310570"/>
+      <path d="M755.866 608.424L756.301 609.007C754.654 611.855 747.918 620.779 744.422 619.45L754.17 609.604L755.866 608.424Z" fill="#9533F3"/>
+      <path d="M548.621 676.75C551.4 678.697 556.165 681.838 558.526 684.006C561.262 685.947 565.992 689.063 568.453 691.053C585.967 703.373 610.107 721.687 627.661 732.341C645.92 719.868 664.559 706.661 683.081 694.715C684.501 693.184 688.751 690.527 690.673 689.241C684.318 699.485 680.668 711.486 674.184 721.632C669.243 729.359 637.189 750.508 627.398 757.929C597.731 737.19 564.058 709.453 535.409 686.89C539.892 683.614 544.298 680.234 548.621 676.75Z" fill="#310570"/>
+      <path d="M568.453 691.053C585.967 703.373 610.107 721.687 627.661 732.341C645.92 719.868 664.559 706.661 683.081 694.715C683.222 695.039 683.142 695.419 683.154 695.768C664.485 710.273 646.637 723.371 627.539 737.307C608.305 724.179 585.666 706.496 567.109 692.168L568.453 691.053Z" fill="#6D19CF"/>
+      <path d="M558.526 684.006C561.262 685.947 565.992 689.063 568.453 691.053L567.109 692.168C564.342 690.484 560.182 687.961 558.308 685.451L558.526 684.006Z" fill="#5C15B2"/>
+      <path d="M380.1 555.802C386.522 573.663 394.747 602.732 399.717 621.22C413.124 633.79 428.3 646.649 442.19 658.889C440.183 665.82 438.129 672.745 436.028 679.646L435.578 679.279C425.699 671.215 414.436 664.179 404.012 656.776C400.007 653.929 395.394 651.211 391.88 647.8C388.879 644.885 344.195 572.218 341.276 564.936C344.006 566.547 345.131 569.291 346.575 572.032C356.993 565.272 363.362 581.649 381.984 575.21C383.269 576.849 384.26 578.264 385.835 579.642C384.344 574.606 379.557 559.928 380.1 555.802Z" fill="#310570"/>
+      <path d="M378.153 428.575C376.741 424.601 374.822 419.748 374.177 415.675C375.7 417.673 380.655 428.811 381.992 431.673C386.466 441.245 391.02 450.777 395.653 460.273C397.796 464.696 401.322 472.449 403.778 476.489C405.419 480.25 410.37 492.414 412.239 495.195C420.385 507.315 430.613 520.09 439.414 531.9L447.006 542.337C449.695 545.301 452.478 549.445 454.851 552.773C456.964 555.006 458.02 556.358 459.847 558.843C457.783 565.038 456.284 570.601 454.613 576.893C449.256 571.127 441.177 562.926 436.419 556.999C435.281 555.831 433.777 554.016 432.664 552.748C429.629 549.434 415.742 535.783 414.607 532.828C401.624 499.037 391.092 462.362 378.153 428.575Z" fill="#9533F3"/>
+      <path d="M436.419 557C436.704 554.958 435.59 551.741 435.005 549.57C437.229 548.35 446.508 555.757 454.851 552.773C456.964 555.006 458.02 556.358 459.848 558.843C457.783 565.038 456.284 570.601 454.613 576.893C449.256 571.127 441.177 562.926 436.419 557Z" fill="#5C15B2"/>
+      <path d="M439.414 531.901L447.006 542.337C449.695 545.301 452.478 549.445 454.851 552.773C446.509 555.757 437.229 548.35 435.005 549.57C435.59 551.741 436.704 554.958 436.419 557C435.281 555.831 433.778 554.016 432.664 552.748C434.184 546.376 429.976 543.556 425.788 539.317L434.33 540.343C435.429 538.969 435.278 536.514 435.385 534.635C436.826 532.572 436.723 533.109 439.414 531.901Z" fill="#6D19CF"/>
+      <path d="M439.414 531.901L447.006 542.337C444.394 542.8 437.302 540.995 434.33 540.343C435.429 538.969 435.278 536.514 435.385 534.635C436.825 532.572 436.723 533.109 439.414 531.901Z" fill="#6D19CF"/>
+      <path d="M868.964 419.552C851.606 427.53 833.879 434.908 816.582 443.052C813.024 444.726 809.197 446.558 805.505 447.845L804.899 447.312C819.515 439.173 837.639 424.142 852.695 414.873C866.742 406.224 878.057 400.484 892.716 392.821C890.095 400.257 877.157 439.463 872.65 441.974C874.291 434.143 878.48 426.618 880.096 418.096C873.869 431.036 867.734 444.02 861.696 457.049C859.443 461.806 854.514 472.569 852.053 476.529C851.808 475.922 851.354 474.88 851.52 474.317C856.486 457.518 863.631 435.814 868.964 419.552Z" fill="url(#markPaint6)"/>
+      <path d="M403.994 571.003C420.526 585.371 439.321 599.145 455.426 613.303L450.814 628.433C450.011 627.778 444.151 623.051 443.813 622.604C439.406 619.132 424.421 607.956 422.077 603.691C418.373 596.952 413.918 587.328 409.973 580.022C407.818 577.147 405.921 574.04 403.994 571.003Z" fill="#310570"/>
+      <path d="M409.973 580.022C412.59 581.424 414.993 586.994 416.425 589.9L418.363 589.267L416.66 585.689L417.205 585.277C424.393 588.618 422.658 606.915 440.016 612.384C442.858 615.691 443.945 616.872 444.357 621.146L443.813 622.604C439.406 619.132 424.421 607.956 422.077 603.691C418.372 596.952 413.918 587.328 409.973 580.022Z" fill="#5C15B2"/>
+      <path d="M806.522 618.146C806.62 617.534 806.718 616.928 806.809 616.315C816.061 608.309 835.073 594.798 844.025 588.325C845.807 587.043 847.632 585.819 849.493 584.654C840.107 603.386 834.222 616.995 815.602 627.723C809.571 631.194 794.11 644.445 789.285 646.343L788.422 645.81L790.491 644.169C796.37 639.509 810.048 626.082 812.351 618.832L812.094 617.522C809.834 617.319 809.338 617.699 807.263 619.303L806.522 618.146Z" fill="#19192C"/>
+      <path d="M363.113 393.844C381.841 402.663 399.373 412.36 416.375 424.12C418.877 425.851 423.819 428.708 425.443 430.783C422.896 431.493 391.589 406.37 385.274 407.099C384.894 408.018 381.875 415.593 381.863 415.77C383.19 417.355 383.03 418.487 383.183 420.45C380.948 425.833 380.474 425.554 382.765 430.947C387.889 443.012 397.405 457.812 401.482 469.891L402.071 470.093C401.952 467.904 400.48 464.597 399.992 461.932C398.861 455.757 386.515 424.734 387.175 419.766C392.171 421.202 431.493 438.29 434.632 440.584C433.114 440.935 392.586 422.478 387.32 420.317C390.284 429.99 404.697 469.248 403.778 476.489C401.322 472.449 397.796 464.696 395.653 460.273C391.02 450.778 386.466 441.245 381.992 431.673C380.655 428.811 375.7 417.673 374.177 415.675C374.822 419.748 376.741 424.601 378.153 428.575C373.422 424.21 366.167 401.34 363.113 393.844Z" fill="#19192C"/>
+      <path d="M512.328 702.816C515.679 704.083 557.547 744.22 562.083 748.861C559.018 747.012 556.016 744.881 553.08 742.83C537.253 734.104 515.976 721.142 500.762 711.284C504.601 708.437 508.456 705.614 512.328 702.816Z" fill="#0B012D"/>
+      <path d="M676.603 1021.33L679.358 1021.34C681.446 1021.33 682.389 1021.01 684.055 1022.26C685.089 1024.19 684.532 1026.06 684.263 1028.34C682.095 1028.54 679.083 1029.09 677.344 1028.04C676.107 1026.18 676.529 1023.68 676.603 1021.33Z" fill="black"/>
+      <path d="M478.362 1021.4C481.792 1021.32 483.608 1020.79 486.052 1022.77C486.735 1024.86 486.227 1026.68 485.915 1028.9L478.345 1029.22L478.362 1021.4Z" fill="black"/>
+      <path d="M884.67 495.245L885.178 495.857C885.043 500.834 887.052 503.82 889.25 508.314C887.621 510.099 886.011 512.072 884.443 513.924C884.021 518.078 884.094 518.94 884.89 523.049L885.092 524.079L884.529 524.751L882.502 523.506C880.273 525.652 875.528 545.719 873.795 549.979C871.677 555.186 868.738 560.827 866.57 565.922C865.737 568.193 864.115 571.106 862.97 573.32C865.59 555.905 870.856 540.442 875.736 523.59C878.161 515.21 881.369 503.016 884.67 495.245Z" fill="#19192C"/>
+      <path d="M914.177 329.118C931.787 323.004 949.507 317.212 967.331 311.745L968.029 313.496C958.11 318.677 947.896 323.999 938.289 329.743C933.526 326.379 922.351 330.389 916.804 332.102C914.434 330.411 915.15 331.472 914.177 329.118Z" fill="#A342FA"/>
+      <path d="M428.843 303.243C429.956 298.259 425.089 290.855 424.058 284.502L424.578 283.802L425.399 284.398L424.669 284.706C425.373 287.105 424.947 287.134 426.526 288.399C429.688 288.418 431.367 287.955 433.884 289.402C437.892 297.216 426.734 297.508 432.092 307.676C434.701 312.629 445.105 327.416 445.431 331.379C445.001 331.125 429.957 305.874 428.843 303.243Z" fill="#19192C"/>
+      <path d="M980.165 307.271C976.467 309.993 972.254 311.69 968.029 313.496L967.331 311.745C971.574 310.189 975.836 308.566 980.165 307.271Z" fill="#9533F3"/>
+      <path d="M961.637 486.201C959.371 491.12 957.516 494.091 954.626 498.731L953.787 496.747C956.402 493.119 958.863 489.702 961.637 486.201Z" fill="#5C15B2"/>
+      </g>
+      <defs>
+      <linearGradient id="markPaint0" x1="649.3" y1="717.725" x2="648.173" y2="276.645" gradientUnits="userSpaceOnUse"><stop stop-color="#D6D5D6"/><stop offset="1" stop-color="white"/></linearGradient>
+      <linearGradient id="markPaint1" x1="784.038" y1="406.399" x2="873.092" y2="232.757" gradientUnits="userSpaceOnUse"><stop stop-color="#6A19D0"/><stop offset="1" stop-color="#A843FF"/></linearGradient>
+      <linearGradient id="markPaint2" x1="411.36" y1="429.17" x2="298.53" y2="305.113" gradientUnits="userSpaceOnUse"><stop stop-color="#6714D5"/><stop offset="1" stop-color="#A944FF"/></linearGradient>
+      <linearGradient id="markPaint3" x1="921.935" y1="593.403" x2="896.481" y2="461.822" gradientUnits="userSpaceOnUse"><stop stop-color="#2E0369"/><stop offset="1" stop-color="#7220D3"/></linearGradient>
+      <linearGradient id="markPaint4" x1="589.297" y1="190.606" x2="596.061" y2="287.66" gradientUnits="userSpaceOnUse"><stop stop-color="#111121"/><stop offset="1" stop-color="#2C2B42"/></linearGradient>
+      <linearGradient id="markPaint5" x1="822.442" y1="736.419" x2="807.214" y2="593.917" gradientUnits="userSpaceOnUse"><stop stop-color="#010019"/><stop offset="1" stop-color="#2C056A"/></linearGradient>
+      <linearGradient id="markPaint6" x1="808.965" y1="420.509" x2="884.076" y2="432.979" gradientUnits="userSpaceOnUse"><stop stop-color="#0F0F1D"/><stop offset="1" stop-color="#27273F"/></linearGradient>
+      <clipPath id="markClip"><rect width="1254" height="1254" fill="white" transform="translate(241.68 55.54)"/></clipPath>
+      </defs>
+    </symbol>
+  </defs>
+</svg>
 
-  <header class="nav" id="siteNav">
-    <div class="nav-inner">
-      <a class="brand" href="#top">
-        <span class="mark">
-          <svg><use href="#fragifyMark"></use></svg>
-        </span>
-        <span class="wordmark">FRAGIFY</span>
-      </a>
-      <nav class="nav-links">
+<!-- ================= NAV ================= -->
+<header class="nav" id="siteNav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="mark"><svg><use href="#fragifyMark"></use></svg></span>
+      <span class="wordmark">FRAGIFY</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#tournaments">Tournaments</a>
+      <a href="#squads">Squads</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#fragcoins">FragCoins</a>
+      <a href="#community">Community</a>
+      <a href="#hosts">Hosts</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="mailto:fragify.support@gmail.com?subject=Early%20Access%20Request">Request Early Access</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><i></i></button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <canvas id="glow" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="reveal">
+      <span class="pill"><span class="dot pulse"></span>Pre-launch &middot; Closed testing opening soon</span>
+      <h1 class="display">Compete.<br>Earn.<br><span class="tint">Rise.</span></h1>
+      <p class="lede">Free-to-enter esports tournaments for Free&nbsp;Fire, BGMI, COD&nbsp;Mobile and Valorant. Climb the leaderboard, earn FragCoins for every placement, and redeem them for real rewards &mdash; all from your phone.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="mailto:fragify.support@gmail.com?subject=Early%20Access%20Request">Request Early Access</a>
+        <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
+      </div>
+      <div class="spec-strip">
+        <div class="spec"><span class="k">Games</span><span class="v">04</span></div>
+        <div class="spec"><span class="k">Entry fee</span><span class="v tint">&#8377;0</span></div>
+        <div class="spec"><span class="k">Payouts</span><span class="v">Instant</span></div>
+        <div class="spec"><span class="k">Hosts</span><span class="v">Verified</span></div>
+      </div>
+    </div>
+
+    <div class="device-wrap reveal">
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="scr-head">
+            <div class="scr-title">Arena</div>
+            <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#4C1D95)">VX</div>
+          </div>
+          <div class="scr-sub">3 tournaments open</div>
+
+          <div class="tcard hi">
+            <span class="tag live"><span class="dot"></span>LIVE &middot; FILLING FAST</span>
+            <h5>BGMI Squad Showdown</h5>
+            <div class="tmeta"><span>64 teams</span><span>&middot;</span><span>8:00 PM</span></div>
+            <div class="tprize"><span class="k">PRIZE POOL</span><span class="v">2,500 FC</span></div>
+          </div>
+
+          <div class="row-item">
+            <div class="avatar" style="background:linear-gradient(135deg,#F0A63A,#C2740F)">FF</div>
+            <div class="nm">Free Fire Solo Cup<span>Starts in 03:12</span></div>
+            <div class="go">JOIN</div>
+          </div>
+          <div class="row-item">
+            <div class="avatar" style="background:linear-gradient(135deg,#34D399,#0E9F6E)">VL</div>
+            <div class="nm">Valorant 5v5 Ladder<span>Starts in 11:40</span></div>
+            <div class="go">JOIN</div>
+          </div>
+
+          <div class="tabbar"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PILLARS ================= -->
+<section class="pillars">
+  <div class="pillars-grid">
+    <div class="pillar"><div class="v">Always free to enter</div><div class="k">No entry fees, ever</div></div>
+    <div class="pillar"><div class="v">Host-reviewed results</div><div class="k">No self-reported wins</div></div>
+    <div class="pillar"><div class="v">Instant coin payouts</div><div class="k">Credited on completion</div></div>
+    <div class="pillar"><div class="v">Earned, never bought</div><div class="k">FragCoins can't be purchased</div></div>
+  </div>
+</section>
+
+<!-- ================= TOURNAMENTS ================= -->
+<section class="section" id="tournaments">
+  <div class="shell split">
+    <div class="col-a reveal">
+      <span class="eyebrow">Tournaments</span>
+      <h2 class="h-sec">Brackets your host actually runs.</h2>
+      <p class="lede">Approved hosts set the point rules, seed the bracket, and review every submitted result. Fragify's job is making sure whoever actually wins gets paid &mdash; correctly, the moment the tournament is marked complete.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <div><h4>Verified results</h4><p>Players submit placements and kills with screenshot proof. The host reviews before anything is final.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+          <div><h4>Live scoreboard</h4><p>Watch standings update round by round as results come in, instead of waiting for a group-chat screenshot.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <div><h4>Automatic payouts</h4><p>Prize FragCoins land in every winner's wallet the second the tournament closes. No chasing an organizer.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-b device-wrap reveal">
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="scr-head">
+            <div class="scr-title">Standings</div>
+            <span class="tag live" style="margin:0"><span class="dot"></span>LIVE</span>
+          </div>
+          <div class="scr-sub">BGMI Squad Showdown &middot; Round 3</div>
+
+          <div class="tcard hi" style="padding:13px">
+            <span class="tag full" style="background:rgba(255,217,138,.2);color:#FFD98A">GRAND FINAL</span>
+            <h5>Prize 2,500 FC</h5>
+            <div class="tmeta" style="margin:0"><span>Top 3 paid out</span></div>
+          </div>
+
+          <div class="row-item">
+            <div style="font:800 12px/1 var(--font-mono);color:#FFD98A;width:14px">1</div>
+            <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#4C1D95)">SA</div>
+            <div class="nm">Squad Alpha<span>42 kills &middot; 318 pts</span></div>
+            <div class="go" style="color:#34D399">WIN</div>
+          </div>
+          <div class="row-item">
+            <div style="font:800 12px/1 var(--font-mono);color:#8C81AE;width:14px">2</div>
+            <div class="avatar" style="background:linear-gradient(135deg,#34D399,#0E9F6E)">SB</div>
+            <div class="nm">Squad Bravo<span>37 kills &middot; 291 pts</span></div>
+            <div class="go" style="color:#8C81AE">2ND</div>
+          </div>
+          <div class="row-item">
+            <div style="font:800 12px/1 var(--font-mono);color:#8C81AE;width:14px">3</div>
+            <div class="avatar" style="background:linear-gradient(135deg,#F0A63A,#C2740F)">TV</div>
+            <div class="nm">Team Vortex<span>33 kills &middot; 265 pts</span></div>
+            <div class="go" style="color:#8C81AE">3RD</div>
+          </div>
+
+          <div class="tabbar"><i></i><i class="on"></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SQUADS ================= -->
+<section class="section tinted" id="squads">
+  <div class="shell split flip">
+    <div class="col-a reveal">
+      <span class="eyebrow">Squads &amp; Teams</span>
+      <h2 class="h-sec">Lock your squad before the bracket fills.</h2>
+      <p class="lede">Build a roster once and bring it to every tournament. Invite teammates by username, keep everyone in one thread, and register as a unit instead of chasing five people across five different apps.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <div><h4>Persistent rosters</h4><p>Create a team once, then enter any tournament with it. No re-inviting your squad every week.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <div><h4>Find players by username</h4><p>Search real profiles, check their tournament history, and send an invite straight from their page.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <div><h4>Group chat built in</h4><p>Every team gets its own thread for room codes, strat calls and result screenshots.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-b device-wrap reveal">
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="scr-head">
+            <div class="scr-title">Squad Alpha</div>
+            <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#4C1D95)">SA</div>
+          </div>
+          <div class="scr-sub">Roster &middot; 4 of 5 locked</div>
+
+          <div class="row-item">
+            <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#4C1D95)">VX</div>
+            <div class="nm">vortex_<span>Captain &middot; BGMI</span></div>
+            <div class="go" style="color:#34D399">READY</div>
+          </div>
+          <div class="row-item">
+            <div class="avatar" style="background:linear-gradient(135deg,#34D399,#0E9F6E)">KJ</div>
+            <div class="nm">kj.aim<span>Entry fragger</span></div>
+            <div class="go" style="color:#34D399">READY</div>
+          </div>
+          <div class="row-item">
+            <div class="avatar" style="background:linear-gradient(135deg,#F0A63A,#C2740F)">ZE</div>
+            <div class="nm">zero.dpi<span>Support</span></div>
+            <div class="go" style="color:#34D399">READY</div>
+          </div>
+          <div class="row-item" style="border:1px dashed rgba(167,139,250,.35);background:transparent">
+            <div class="avatar" style="background:#241B3D;color:#A78BFA">+</div>
+            <div class="nm" style="color:#8C81AE">Invite a player<span>1 slot open</span></div>
+          </div>
+
+          <div class="tabbar"><i></i><i></i><i class="on"></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEADERBOARD ================= -->
+<section class="section" id="leaderboard">
+  <div class="shell split">
+    <div class="col-a reveal">
+      <span class="eyebrow">Leaderboard</span>
+      <h2 class="h-sec">Every kill counts toward something.</h2>
+      <p class="lede">Placements and frags from every tournament roll up into a running standing. No vanity stats and no paid boosts &mdash; the only way up the board is winning matches that a host verified.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+          <div><h4>Placement + kill points</h4><p>Hosts set the scoring rules per tournament, so a scrappy 12-kill run can still out-earn a quiet chicken dinner.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg></span>
+          <div><h4>Boards per game</h4><p>Free Fire, BGMI, COD Mobile and Valorant each get their own standings. Compete against people playing your title.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><h4>Verified-only points</h4><p>Every point traces back to a reviewed match result, so the top of the board is earned rather than farmed.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-b reveal">
+      <div class="card board">
+        <div class="board-top">
+          <span class="k">Standings &middot; Sample</span>
+          <span class="live-tag"><span class="dot"></span>UPDATED LIVE</span>
+        </div>
+        <div class="brow top">
+          <span class="rk">01</span>
+          <span class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#4C1D95)">SA</span>
+          <span class="sq">Squad Alpha</span><span class="kl">42 K</span><span class="pt">318</span>
+        </div>
+        <div class="brow">
+          <span class="rk">02</span>
+          <span class="avatar" style="background:linear-gradient(135deg,#34D399,#0E9F6E)">SB</span>
+          <span class="sq">Squad Bravo</span><span class="kl">37 K</span><span class="pt">291</span>
+        </div>
+        <div class="brow">
+          <span class="rk">03</span>
+          <span class="avatar" style="background:linear-gradient(135deg,#F0A63A,#C2740F)">TV</span>
+          <span class="sq">Team Vortex</span><span class="kl">33 K</span><span class="pt">265</span>
+        </div>
+        <div class="brow">
+          <span class="rk">04</span>
+          <span class="avatar" style="background:linear-gradient(135deg,#EC4899,#9D174D)">NO</span>
+          <span class="sq">Night Owls</span><span class="kl">29 K</span><span class="pt">240</span>
+        </div>
+        <div class="brow">
+          <span class="rk">05</span>
+          <span class="avatar" style="background:linear-gradient(135deg,#38BDF8,#0369A1)">PH</span>
+          <span class="sq">Phantom</span><span class="kl">26 K</span><span class="pt">218</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FRAGCOINS ================= -->
+<section class="section tinted" id="fragcoins">
+  <div class="shell">
+    <div class="reveal" style="max-width:640px">
+      <span class="eyebrow">FragCoins</span>
+      <h2 class="h-sec">Every placement pays.</h2>
+      <p class="lede">FragCoins are earned only by placing in a tournament. They can't be bought, sold, transferred or cashed out &mdash; but they do turn into real gear delivered to your door.</p>
+    </div>
+
+    <div class="coin-grid">
+      <div class="card wallet reveal">
+        <div class="coin-badge">FC</div>
+        <div class="k">Wallet balance</div>
+        <div class="bal"><b>4,150</b><span>FC</span></div>
+        <div class="chips">
+          <span class="chip">Gaming gear</span>
+          <span class="chip">Mobile recharge</span>
+          <span class="chip">Merch</span>
+          <span class="chip">Peripherals</span>
+        </div>
+        <p class="note">No purchases. No cash value. Earned only by competing, redeemed for physical rewards shipped by the Fragify team.</p>
+      </div>
+
+      <div class="coin-side">
+        <div class="card reveal">
+          <div class="k">Per tournament</div>
+          <div class="big"><em>+2,500</em> FC</div>
+          <p>Hosts set a prize pool per placement. Coins split across the top finishers the moment results are final.</p>
+        </div>
+        <div class="card reveal">
+          <div class="k">Redeem for</div>
+          <div class="big">Real rewards</div>
+          <p>Browse the in-app catalogue, spend your coins, and enter shipping details. Admins fulfil and mark it shipped.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMMUNITY ================= -->
+<section class="section" id="community">
+  <div class="shell split">
+    <div class="col-a reveal">
+      <span class="eyebrow">Community</span>
+      <h2 class="h-sec">The scene, not just the scoreboard.</h2>
+      <p class="lede">Tournaments end. The group chat doesn't. Fragify has direct messages, private group threads and an open world chat, so finding a fifth or arguing about a clutch never has to leave the app.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <div><h4>DMs, groups &amp; world chat</h4><p>Message anyone, spin up a private group, or drop into the open channel to find teammates.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
+          <div><h4>Photos &amp; voice notes</h4><p>Send result screenshots and voice messages. View-once photos are deleted from storage the moment they're opened.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/></svg></span>
+          <div><h4>Moderated by design</h4><p>Report, block and mute are built in, plus rate limits that keep spam and scam DMs off the platform.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-b device-wrap reveal">
+      <div class="device">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="scr-head">
+            <div class="scr-title">World Chat</div>
+            <span class="tag live" style="margin:0"><span class="dot"></span>324 ONLINE</span>
+          </div>
+          <div class="scr-sub">Open channel &middot; all games</div>
+
+          <div class="row-item" style="align-items:flex-start">
+            <div class="avatar" style="background:linear-gradient(135deg,#34D399,#0E9F6E)">KJ</div>
+            <div class="nm">kj.aim<span style="color:#B4A9D2;font-family:var(--font-body);font-size:11px">need 1 for BGMI squad tonight, mic required</span></div>
+          </div>
+          <div class="row-item" style="align-items:flex-start">
+            <div class="avatar" style="background:linear-gradient(135deg,#F0A63A,#C2740F)">ZE</div>
+            <div class="nm">zero.dpi<span style="color:#B4A9D2;font-family:var(--font-body);font-size:11px">just hit 2nd in the Free Fire cup 🔥</span></div>
+          </div>
+          <div class="row-item" style="align-items:flex-start;background:linear-gradient(135deg,#3a2478,#2a1b5c)">
+            <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#4C1D95)">VX</div>
+            <div class="nm">vortex_<span style="color:#D5CBF0;font-family:var(--font-body);font-size:11px">gg, coins already in my wallet 👀</span></div>
+          </div>
+
+          <div class="tabbar"><i></i><i></i><i></i><i class="on"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="section tinted" id="profile">
+  <div class="shell split">
+    <div class="col-a reveal">
+      <span class="eyebrow">Profile</span>
+      <h2 class="h-sec">A profile worth showing off.</h2>
+      <p class="lede">Your profile is your record: verified game IDs, every tournament you've played, where you placed, and what you've earned &mdash; wrapped in a fully animated banner that moves while people are looking at it.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.2l5.9-.9z"/></svg></span>
+          <div><h4>Animated banner themes</h4><p>A growing collection of live banner styles, each with a matching avatar ring. New themes get added over time.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><h4>Verified game IDs</h4><p>Add your Free Fire and BGMI UIDs once so hosts can confirm it's really you before a match starts.</p></div>
+        </div>
+        <div class="feat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14v4M12 9v9M17 12v6"/></svg></span>
+          <div><h4>History that follows you</h4><p>Placements, kills and FragCoins earned build a record other players and hosts can actually check.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-b reveal">
+      <div class="pcard">
+        <div class="pc-banner">
+          <div class="pc-layer"></div>
+          <div class="pc-layer"></div>
+          <div class="pc-layer"></div>
+          <div class="pc-layer"></div>
+          <div class="pc-sheen"></div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-ring"><span>VX</span></div>
+          <div class="pc-name">vortex_</div>
+          <div class="pc-handle">@vortex &middot; Squad Alpha &middot; Captain</div>
+          <div class="pc-ids">
+            <span class="pc-id"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>BGMI · 51••••••27</span>
+            <span class="pc-id"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>FREE FIRE · 88••••14</span>
+          </div>
+          <div class="pc-stats">
+            <div class="pc-stat"><b>27</b><span>Tournaments</span></div>
+            <div class="pc-stat"><b>6</b><span>Top-3 finishes</span></div>
+            <div class="pc-stat coin"><b>4,150</b><span>FragCoins</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="section" id="how">
+  <div class="shell">
+    <div class="reveal" style="max-width:620px">
+      <span class="eyebrow">How it works</span>
+      <h2 class="h-sec">Three steps, entry to payout.</h2>
+    </div>
+    <div class="steps">
+      <div class="card step reveal">
+        <div class="n">STEP 01</div>
+        <h4>Register your squad</h4>
+        <p>Pick your game, add your in-game UID so the host can verify you, and lock your roster before the bracket fills up.</p>
+      </div>
+      <div class="card step reveal">
+        <div class="n">STEP 02</div>
+        <h4>Play your match</h4>
+        <p>Get the room code in-app, play, then submit your placement and kills with a screenshot. The host reviews every entry.</p>
+      </div>
+      <div class="card step reveal">
+        <div class="n">STEP 03</div>
+        <h4>Get paid instantly</h4>
+        <p>When the host marks the tournament complete, FragCoins hit your wallet automatically &mdash; and you get a notification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOSTS ================= -->
+<section class="section tinted" id="hosts">
+  <div class="shell">
+    <div class="band reveal">
+      <div>
+        <h3>Run tournaments? Bring them to Fragify.</h3>
+        <p>Approved hosts get a dashboard to create tournaments, set point and prize rules, review submitted results, and pay out winners in a tap. Free to host, on your own rules.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href="mailto:fragify.support@gmail.com?subject=Host%20Application">Apply to host</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section" id="faq">
+  <div class="shell">
+    <div class="reveal" style="max-width:620px">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h-sec">Questions, answered.</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal" open>
+        <summary>Is it really free to enter?</summary>
+        <div class="ans">Yes. Every tournament on Fragify is free to enter &mdash; there are no entry fees, no paid tiers, and nothing to buy. Hosts fund prize pools in FragCoins, which Fragify distributes automatically.</div>
+      </details>
+      <details class="reveal">
+        <summary>What exactly are FragCoins worth?</summary>
+        <div class="ans">FragCoins are a virtual reward, not currency. They have no cash value, can't be purchased or transferred between accounts, and can't be cashed out. They're earned by placing in tournaments and redeemed for physical rewards from the in-app catalogue.</div>
+      </details>
+      <details class="reveal">
+        <summary>Which games are supported?</summary>
+        <div class="ans">Free Fire, BGMI, COD Mobile and Valorant at launch. Each game gets its own tournaments and its own leaderboard, and hosts choose which title they're running.</div>
+      </details>
+      <details class="reveal">
+        <summary>How do you stop people faking results?</summary>
+        <div class="ans">Results aren't self-reported into the standings. Players submit placements and kills with screenshot proof, and the tournament's host reviews and approves them before anything counts. Disputes can be raised in-app, and repeat offenders lose account access.</div>
+      </details>
+      <details class="reveal">
+        <summary>Can I host my own tournament?</summary>
+        <div class="ans">Yes, but host access is approved rather than open &mdash; it's what keeps results trustworthy. Request access from inside the app or email us, and we'll review it. Hosting is free.</div>
+      </details>
+      <details class="reveal">
+        <summary>When can I actually download it?</summary>
+        <div class="ans">Fragify is heading into closed testing on Google Play before opening to everyone. Request early access and we'll email you the moment a tester slot opens up.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final">
+  <div class="shell">
+    <div class="final-panel reveal">
+      <span class="eyebrow">Season 1 hasn't started</span>
+      <h2>Your climb starts now.</h2>
+      <p>Fragify goes into closed testing before it opens to everyone. Get on the list and be in the first bracket.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="mailto:fragify.support@gmail.com?subject=Early%20Access%20Request">Request Early Access</a>
+        <a class="btn btn-ghost btn-lg" href="mailto:fragify.support@gmail.com?subject=Host%20Application">Apply to host</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="shell">
+    <div class="fgrid">
+      <div>
+        <div class="fbrand">
+          <span class="mark"><svg><use href="#fragifyMark"></use></svg></span>
+          <span class="wordmark">FRAGIFY</span>
+        </div>
+        <p class="ftag">Compete. Earn. Rise. Free-to-enter esports tournaments for the Indian mobile scene.</p>
+      </div>
+      <div class="fcol">
+        <div class="t">Play</div>
         <a href="#tournaments">Tournaments</a>
-        <a href="#fragcoins">FragCoins</a>
+        <a href="#squads">Squads</a>
         <a href="#leaderboard">Leaderboard</a>
-        <a href="#host">Host</a>
-        <a href="#early-access">Contact</a>
-      </nav>
-      <a class="cta-btn" href="mailto:fragify.support@gmail.com?subject=Early%20Access%20Request">Request Early Access</a>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
-    </div>
-  </header>
-
-  <section class="hero" id="top">
-    <canvas id="arena-glow" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="dot"></span>PRE-LAUNCH &middot; CLOSED TESTING OPENING SOON</div>
-        <h1 class="display">Compete.<br>Earn.<br><span class="accent-violet">Rise.</span></h1>
-        <p class="lede">Free-to-enter esports tournaments for Free Fire, BGMI, COD&nbsp;Mobile and Valorant. Climb the leaderboard, earn FragCoins for every placement, and redeem them for real rewards.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="mailto:fragify.support@gmail.com?subject=Early%20Access%20Request">Request Early Access</a>
-          <a class="btn btn-ghost" href="#how">See how it works</a>
-        </div>
-        <div class="hud-strip">
-          <div class="hud-stat"><span class="hud-label">Games</span><span class="hud-value">04</span></div>
-          <div class="hud-stat"><span class="hud-label">Entry Fee</span><span class="hud-value">&#8377;0</span></div>
-          <div class="hud-stat"><span class="hud-label">Payouts</span><span class="hud-value">Instant</span></div>
-          <div class="hud-stat"><span class="hud-label">Hosts</span><span class="hud-value">Verified</span></div>
-        </div>
+        <a href="#fragcoins">FragCoins</a>
       </div>
-      <div class="hero-widget reveal">
-        <div class="match-card hud-card featured">
-          <div class="match-top">
-            <span class="game-chip">BGMI</span>
-            <span class="live-chip"><span class="dot"></span>LIVE</span>
-          </div>
-          <h3>Squad Showdown</h3>
-          <div class="match-meta"><span>64 Teams</span><span>&middot;</span><span>Today 8:00 PM</span></div>
-          <div class="prize-row"><span class="prize-label">Prize Pool</span><span class="prize-value">2,500<i>FC</i></span></div>
-        </div>
-        <div class="match-card hud-card stacked">
-          <div class="match-top">
-            <span class="game-chip">Free Fire</span>
-            <span class="soon-chip">OPENS SOON</span>
-          </div>
-          <h3>Solo Ranked Cup</h3>
-          <div class="match-meta"><span>128 Slots</span><span>&middot;</span><span>Free Entry</span></div>
-        </div>
+      <div class="fcol">
+        <div class="t">Platform</div>
+        <a href="#community">Community</a>
+        <a href="#profile">Profiles</a>
+        <a href="#hosts">Host a tournament</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="fcol">
+        <div class="t">Support</div>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./delete-account.html">Delete Account</a>
+        <a href="mailto:fragify.support@gmail.com">fragify.support@gmail.com</a>
       </div>
     </div>
-  </section>
-
-  <section class="section" id="tournaments">
-    <div class="section-inner">
-      <div class="section-head reveal">
-        <span class="eyebrow-label">/ 01 &mdash; TOURNAMENTS</span>
-        <h2 class="display-sm">Brackets your host actually runs.</h2>
-        <p>Approved hosts set the rules, seed the bracket, and review every result. Fragify doesn't referee your matches &mdash; it makes sure whoever wins gets paid, correctly, the moment the tournament is marked complete.</p>
-      </div>
-      <div class="feature-grid">
-        <div class="hud-card feature-card reveal">
-          <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <h4>Verified results</h4>
-          <p>Hosts review placements and scores before anything is marked final &mdash; no self-reported wins.</p>
-        </div>
-        <div class="hud-card feature-card reveal">
-          <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
-          <h4>Live standings</h4>
-          <p>Follow the bracket as it fills, watch scores post in real time, and see exactly where your squad sits.</p>
-        </div>
-        <div class="hud-card feature-card reveal">
-          <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-          <h4>Instant FragCoin payouts</h4>
-          <p>The second a tournament is marked complete, prize coins land straight in the winners' wallets.</p>
-        </div>
-      </div>
+    <div class="fbot">
+      <span>&copy; 2026 Fragify</span>
+      <span>Made for the Indian mobile esports scene</span>
     </div>
-  </section>
-
-  <section class="section alt" id="fragcoins">
-    <div class="section-inner section-grid">
-      <div class="col-copy reveal">
-        <span class="eyebrow-label">/ 02 &mdash; FRAGCOINS</span>
-        <h2 class="display-sm">Every placement pays.</h2>
-        <p class="lede" style="margin-top:14px;">FragCoins are earned only by placing in a tournament &mdash; never bought, never sold, never converted to cash. Stack them up across events and redeem them for real, physical rewards shipped to your door.</p>
-      </div>
-      <div class="reveal">
-        <div class="hud-card wallet-card">
-          <div class="wallet-top">Wallet Balance</div>
-          <div class="wallet-balance"><span class="num">4,150</span><span class="unit">FC</span></div>
-          <div class="redeem-row">
-            <span class="redeem-chip">Gaming Gear</span>
-            <span class="redeem-chip">Mobile Recharge</span>
-            <span class="redeem-chip">Merch</span>
-            <span class="redeem-chip">Peripherals</span>
-          </div>
-          <div class="wallet-note">No purchases. No cash value. Earned only by competing &mdash; redeemed for rewards shipped by the Fragify team.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="leaderboard">
-    <div class="section-inner section-grid reverse">
-      <div class="col-copy reveal">
-        <span class="eyebrow-label">/ 03 &mdash; LEADERBOARD</span>
-        <h2 class="display-sm">Every kill counts toward something.</h2>
-        <p class="lede" style="margin-top:14px;">Placements and kills from every tournament roll up into your standing. Rep your squad, climb the board, and let your results do the talking.</p>
-      </div>
-      <div class="reveal">
-        <div class="hud-card board-card">
-          <div class="board-head"><span class="t">Standings &middot; Sample</span><span class="badge">&#9679; LIVE</span></div>
-          <div class="board-row lead"><span class="rank">01</span><span class="squad">Squad Alpha</span><span class="kills">42 kills</span><span class="pts">318 pts</span></div>
-          <div class="board-row"><span class="rank">02</span><span class="squad">Squad Bravo</span><span class="kills">37 kills</span><span class="pts">291 pts</span></div>
-          <div class="board-row"><span class="rank">03</span><span class="squad">Team Vortex</span><span class="kills">33 kills</span><span class="pts">265 pts</span></div>
-          <div class="board-row"><span class="rank">04</span><span class="squad">Night Owls</span><span class="kills">29 kills</span><span class="pts">240 pts</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="how">
-    <div class="section-inner">
-      <div class="section-head reveal">
-        <span class="eyebrow-label">/ 04 &mdash; HOW IT WORKS</span>
-        <h2 class="display-sm">Three steps, start to payout.</h2>
-      </div>
-      <div class="steps">
-        <div class="step reveal">
-          <div class="step-num">01</div>
-          <h4>Register your squad</h4>
-          <p>Pick your game, enter your in-game UID, and lock your roster before the bracket fills.</p>
-        </div>
-        <div class="step reveal">
-          <div class="step-num">02</div>
-          <h4>Play your match</h4>
-          <p>Compete, then report your result. The host verifies placements before anything is final.</p>
-        </div>
-        <div class="step reveal">
-          <div class="step-num">03</div>
-          <h4>Get paid instantly</h4>
-          <p>Once the tournament's marked complete, FragCoins land straight in your wallet &mdash; no waiting on anyone.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="host">
-    <div class="section-inner">
-      <div class="host-band reveal">
-        <div>
-          <h3>Running your own tournament?</h3>
-          <p>Approved hosts get their own dashboard to set rules, seed brackets, review results, and pay out winners &mdash; free entry, on your terms.</p>
-        </div>
-        <a class="btn btn-primary" href="mailto:fragify.support@gmail.com?subject=Host%20Application">Apply to host</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-band" id="early-access">
-    <div class="section-inner">
-      <span class="eyebrow-label reveal">/ 05 &mdash; JOIN EARLY</span>
-      <h2 class="display-sm reveal">Season 1 hasn't started &mdash; you can still be first.</h2>
-      <p class="reveal">Fragify is heading into closed testing before it opens to everyone. Request early access and we'll email you the moment a slot opens up.</p>
-      <div class="hero-actions reveal">
-        <a class="btn btn-primary" href="mailto:fragify.support@gmail.com?subject=Early%20Access%20Request">Request Early Access</a>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand">
-            <span class="mark">
-              <svg><use href="#fragifyMark"></use></svg>
-            </span>
-            <span class="wordmark">FRAGIFY</span>
-          </div>
-          <p class="footer-tag">Free-to-enter esports tournaments for Free Fire, BGMI, COD Mobile and Valorant.</p>
-        </div>
-        <div class="footer-col">
-          <div class="t">Play</div>
-          <a href="#tournaments">Tournaments</a>
-          <a href="#fragcoins">FragCoins</a>
-          <a href="#leaderboard">Leaderboard</a>
-          <a href="#host">Host a tournament</a>
-        </div>
-        <div class="footer-col">
-          <div class="t">Support</div>
-          <a href="https://priyanshu569.github.io/fragify-legal/privacy-policy.html">Privacy Policy</a>
-          <a href="https://priyanshu569.github.io/fragify-legal/terms.html">Terms of Service</a>
-          <a href="https://priyanshu569.github.io/fragify-legal/delete-account.html">Delete Account</a>
-          <a href="mailto:fragify.support@gmail.com">fragify.support@gmail.com</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>&copy; 2026 Fragify</span>
-        <span>Made for the Indian mobile esports scene.</span>
-      </div>
-    </div>
-  </footer>
+  </div>
+</footer>
 
 <script>
-  // Nav toggle
-  var toggle = document.getElementById('navToggle');
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- mobile nav ---- */
   var nav = document.getElementById('siteNav');
-  if (toggle) {
+  var toggle = document.getElementById('navToggle');
+  if (toggle && nav) {
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     nav.querySelectorAll('.nav-links a').forEach(function (a) {
-      a.addEventListener('click', function () { nav.classList.remove('open'); });
+      a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); });
     });
   }
 
-  // Scroll reveal
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var revealEls = document.querySelectorAll('.reveal');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    revealEls.forEach(function (el) { el.classList.add('in-view'); });
+  /* ---- scroll reveal ---- */
+  var els = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('in'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('in-view'); io.unobserve(entry.target); }
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
-    }, { threshold: 0.15 });
-    revealEls.forEach(function (el) { io.observe(el); });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el) { io.observe(el); });
   }
 
-  // Ambient arena glow (canvas particle drift)
-  (function () {
-    var canvas = document.getElementById('arena-glow');
-    if (!canvas) return;
-    var ctx = canvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var hero = canvas.parentElement;
-    var particles = [];
-    var raf = null;
-
-    function size() {
-      var r = hero.getBoundingClientRect();
-      canvas.width = r.width * dpr;
-      canvas.height = r.height * dpr;
-      canvas.style.width = r.width + 'px';
-      canvas.style.height = r.height + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.min(46, Math.floor((r.width * r.height) / 26000));
-      particles = [];
-      for (var i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * r.width,
-          y: Math.random() * r.height,
-          r: 1 + Math.random() * 2,
-          vx: (Math.random() - 0.5) * 0.12,
-          vy: (Math.random() - 0.5) * 0.12,
-          ember: Math.random() < 0.18,
-          a: 0.15 + Math.random() * 0.35
+  /* ---- active nav link ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if (targets.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
         });
-      }
-    }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    targets.forEach(function (t) { spy.observe(t); });
+  }
 
-    function draw() {
-      var r = hero.getBoundingClientRect();
-      ctx.clearRect(0, 0, r.width, r.height);
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < -10) p.x = r.width + 10; if (p.x > r.width + 10) p.x = -10;
-        if (p.y < -10) p.y = r.height + 10; if (p.y > r.height + 10) p.y = -10;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.ember ? 'rgba(240,166,58,' + p.a + ')' : 'rgba(139,92,246,' + p.a + ')';
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(draw);
-    }
+  /* ---- ambient hero particles ---- */
+  var canvas = document.getElementById('glow');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var hero = canvas.parentElement;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var parts = [];
 
-    size();
-    window.addEventListener('resize', size);
-    if (!reduceMotion) {
-      draw();
-    } else {
-      var r0 = hero.getBoundingClientRect();
-      ctx.clearRect(0, 0, r0.width, r0.height);
-      particles.forEach(function (p) {
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.ember ? 'rgba(240,166,58,' + p.a + ')' : 'rgba(139,92,246,' + p.a + ')';
-        ctx.fill();
+  function build() {
+    var r = hero.getBoundingClientRect();
+    canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    canvas.style.width = r.width + 'px'; canvas.style.height = r.height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(52, Math.floor((r.width * r.height) / 24000));
+    parts = [];
+    for (var i = 0; i < n; i++) {
+      parts.push({
+        x: Math.random() * r.width, y: Math.random() * r.height,
+        r: 1 + Math.random() * 2.1,
+        vx: (Math.random() - .5) * .13, vy: (Math.random() - .5) * .13,
+        ember: Math.random() < .17,
+        a: .14 + Math.random() * .34
       });
     }
-  })();
+  }
+
+  function paint() {
+    var r = hero.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -12) p.x = r.width + 12; else if (p.x > r.width + 12) p.x = -12;
+      if (p.y < -12) p.y = r.height + 12; else if (p.y > r.height + 12) p.y = -12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.ember ? 'rgba(240,166,58,' + p.a + ')' : 'rgba(139,92,246,' + p.a + ')';
+      ctx.fill();
+    }
+  }
+
+  build();
+  window.addEventListener('resize', function () { build(); if (reduce) paint(); });
+  if (reduce) { paint(); }
+  else { (function loop() { paint(); requestAnimationFrame(loop); })(); }
+})();
 </script>
 </body>
 </html>
