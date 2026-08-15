@@ -8,36 +8,11 @@
 <meta name="theme-color" content="#07050d">
 <style>
   /* ============================================================
-     TOKENS — light is the bare :root; dark redefines only tokens
+     TOKENS — Fragify is a dark-brand product (same as the app and
+     the legal pages), so this is a single committed dark palette
+     rather than one that flips with the visitor's OS setting.
      ============================================================ */
   :root {
-    --ink: #241A3B; --ink-dim: #655A85; --ink-faint: #968BB6;
-    --ground: #F4F1FB; --ground-2: #EBE5F7;
-    --panel: #FFFFFF; --panel-2: #F6F2FD; --line: #DED3F2; --line-soft: #EAE2F8;
-    --violet: #7C3AED; --violet-2: #9D6BFA; --violet-deep: #4C1D95;
-    --violet-soft: rgba(124,58,237,0.10); --violet-line: rgba(124,58,237,0.28);
-    --ember: #C2740F; --ember-soft: rgba(194,116,15,0.12);
-    --live: #0E9F6E; --live-soft: rgba(14,159,110,0.14);
-    --device-shell: linear-gradient(160deg, #d8cdf0, #efe9fb);
-    --device-screen: #0A0714;
-    --font-display: 'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Impact, sans-serif;
-    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --ink: #F3EEFB; --ink-dim: #B7ACD6; --ink-faint: #7B7099;
-      --ground: #07050D; --ground-2: #0B0714;
-      --panel: #120B1F; --panel-2: #170F26; --line: #2A2044; --line-soft: #1E1734;
-      --violet: #8B5CF6; --violet-2: #A78BFA; --violet-deep: #6D28D9;
-      --violet-soft: rgba(139,92,246,0.14); --violet-line: rgba(139,92,246,0.30);
-      --ember: #F0A63A; --ember-soft: rgba(240,166,58,0.14);
-      --live: #34D399; --live-soft: rgba(52,211,153,0.14);
-      --device-shell: linear-gradient(160deg, #2b2245, #120d20);
-      --device-screen: #0A0714;
-    }
-  }
-  :root[data-theme="dark"] {
     --ink: #F3EEFB; --ink-dim: #B7ACD6; --ink-faint: #7B7099;
     --ground: #07050D; --ground-2: #0B0714;
     --panel: #120B1F; --panel-2: #170F26; --line: #2A2044; --line-soft: #1E1734;
@@ -47,6 +22,9 @@
     --live: #34D399; --live-soft: rgba(52,211,153,0.14);
     --device-shell: linear-gradient(160deg, #2b2245, #120d20);
     --device-screen: #0A0714;
+    --font-display: 'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Impact, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
   }
 
   /* ============================================================
@@ -117,6 +95,7 @@
     .nav-toggle {
       display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
       background: var(--panel-2); border: 1px solid var(--line); cursor: pointer; flex: none;
+      margin-left: auto;
     }
     .nav-toggle i, .nav-toggle i::before, .nav-toggle i::after {
       content: ''; display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--ink); position: relative;
